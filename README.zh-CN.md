@@ -1,5 +1,7 @@
 <div align="center">
 
+![CI](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/ci.yml/badge.svg)
+
 <img src="assets/nadt_logo.png" width="96" alt="NADT" />
 
 # NADT 网络自动化交付工具
