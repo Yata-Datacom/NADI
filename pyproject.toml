@@ -28,17 +28,19 @@ dependencies = []
 [project.optional-dependencies]
 excel = ["openpyxl>=3.1"]          # 设备清单 xlsx / Excel 模板导入导出
 dev = ["pytest>=8", "ruff>=0.6", "openpyxl>=3.1"]
+web = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "PyJWT>=2.8", "httpx>=0.27"]
 
 [project.scripts]
 nadt = "nadt2_lib.ui.app:main"
 nadt2 = "nadt2_lib.ui.app:main"
 nadt1 = "nadt:main"
+nadtd = "nadt_web.cli:main"
 
 [tool.setuptools]
 py-modules = ["nadt", "nadt2"]
 
 [tool.setuptools.packages.find]
-include = ["nadt2_lib*"]
+include = ["nadt2_lib*", "nadt_web*"]
 
 [tool.setuptools.package-data]
 nadt = ["templates/*"]

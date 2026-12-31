@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NADT Web 控制台</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 登录页 -->
+    <section id="view-login" class="view hidden">
+      <div class="login-card">
+        <h1>NADT <span class="sub">Web 控制台</span></h1>
+        <p class="muted">交换机零接触部署 · DHCP option 66/67 + TFTP + 模板渲染</p>
+        <form id="login-form">
+          <label>用户名 <input id="login-user" autocomplete="username" value="admin"></label>
+          <label>口令 <input id="login-pass" type="password" autocomplete="current-password"></label>
+          <button type="submit" class="primary">登录</button>
+          <p id="login-error" class="error hidden"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- 主界面 -->
+    <section id="view-main" class="view hidden">
+      <header class="topbar">
+        <div class="brand">NADT <span class="sub">Web 控制台</span></div>
+        <nav>
+          <a href="#/projects" data-nav="projects">项目</a>
+          <a href="#/deploy" data-nav="deploy">部署</a>
+        </nav>
+        <div class="right">
+          <span id="whoami" class="muted"></span>
+          <button id="btn-logout" class="ghost">退出</button>
+        </div>
+      </header>
+      <main id="content"></main>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
