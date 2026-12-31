@@ -25,7 +25,7 @@ jobs:
       - name: Build
         run: python -m PyInstaller --clean --noconfirm NADT.spec
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: NADT-exe
           path: dist/*.exe
