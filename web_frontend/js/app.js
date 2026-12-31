@@ -30,7 +30,14 @@ async function api(path, opts = {}) {
   }
   if (!res.ok) {
     let detail = "请求失败 (" + res.status + ")";
-    try { detail = (await res.json()).detail || detail; } catch (_) { /* ignore */ }
+    try {
+      const data = await res.json();
+      const d = data.detail;
+      // FastAPI 422 的 detail 是数组：展开成可读文本，避免 [object Object]
+      detail = Array.isArray(d)
+        ? (d.map((x) => x.msg || JSON.stringify(x)).join("; ") || detail)
+        : (d || detail);
+    } catch (_) { /* ignore */ }
     throw new Error(detail);
   }
   if (res.headers.get("content-type")?.includes("application/json")) return res.json();
