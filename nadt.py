@@ -19,8 +19,12 @@ NADT — Network Automation Deployment Tool / 网络自动化交付工具
 
 依赖: 仅 Python 标准库（可选 openpyxl 用于 Excel 导入）
 """
-import tkinter as tk
-from tkinter import ttk, scrolledtext, messagebox, filedialog
+try:
+    import tkinter as tk
+    from tkinter import ttk, scrolledtext, messagebox, filedialog
+except ImportError:  # 无 GUI 环境（server 端复用 / docker slim）：GUI 不可用，核心引擎不受影响
+    tk = None
+    ttk = scrolledtext = messagebox = filedialog = None
 import threading
 import os
 import sys
@@ -4751,6 +4755,9 @@ NADT 自动化开局流程（Zero-Touch Provisioning）
 
 
 def main():
+    if tk is None:
+        raise SystemExit("tkinter 不可用：无法启动 v1 GUI；"
+                         "web 服务请用 python -m nadt_web")
     root = tk.Tk()
     NADTGUI(root)
     root.mainloop()
