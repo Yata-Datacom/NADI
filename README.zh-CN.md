@@ -45,6 +45,24 @@
 
 ---
 
+## 🌐 Web 控制台（v2.1.0 分支预览）
+
+除桌面单文件 exe 外，`bot/nadt-web-console` 分支提供**前后端分离的 Web 控制台**：FastAPI 单进程 + 原生 JS 控制台（无构建链），浏览器打开即可管理项目、生成配置与部署。
+
+- **JWT 登录**：口令经环境变量注入，会话令牌只存内存，刷新即重登
+- **凭据只写**：界面回显 `******`，写入不回读
+- **全流程在线**：项目 CRUD → 校验 / 预演 / 生成 → 输出下载 → DHCP 片段与内置 TFTP
+- **部署**：`pip install -r requirements-web.txt` 后 `python -m nadt_web`，或 `docker compose up -d`；方案见 [ARCHITECTURE_WEB.md](docs/ARCHITECTURE_WEB.md)
+
+<p align="center">
+  <img src="assets/nadt-web-console.png" width="920" alt="NADT Web 控制台 · 项目工作台" />
+</p>
+<p align="center">
+  <img src="assets/nadt-web-deploy.png" width="920" alt="NADT Web 控制台 · DHCP 片段与内置 TFTP" />
+</p>
+
+---
+
 ## ⬇️ 下载
 
 **⬇️ 下载：** [Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases)（Windows 单文件 exe，免安装、无需 Python）

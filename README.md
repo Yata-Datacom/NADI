@@ -48,6 +48,26 @@ and existing xlsm workbooks can be imported in one click.
 
 ---
 
+## 🌐 Web Console (v2.1.0 branch preview)
+
+Alongside the desktop single-file exe, the `bot/nadt-web-console` branch ships a **decoupled web console**:
+a FastAPI single process plus a vanilla-JS frontend (no build chain) — open a browser to manage projects,
+generate configs and deploy.
+
+- **JWT login** — password injected via environment variable; session token kept in memory only
+- **Write-only credentials** — the UI echoes `******`; values are never read back
+- **End-to-end online flow** — project CRUD → validate / preflight / generate → output download → DHCP snippets and built-in TFTP
+- **Deploy** — `pip install -r requirements-web.txt` then `python -m nadt_web`, or `docker compose up -d`; see [ARCHITECTURE_WEB.md](docs/ARCHITECTURE_WEB.md)
+
+<p align="center">
+  <img src="assets/nadt-web-console.png" width="920" alt="NADT web console · project workspace" />
+</p>
+<p align="center">
+  <img src="assets/nadt-web-deploy.png" width="920" alt="NADT web console · DHCP snippets and built-in TFTP" />
+</p>
+
+---
+
 ## ⬇️ Download
 
 Download the single-file Windows exe from
