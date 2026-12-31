@@ -23,7 +23,7 @@ async function api(path, opts = {}) {
     headers["Content-Type"] = "application/json";
     opts.body = JSON.stringify(opts.json);
   }
-  const res = await fetch(path, { method: opts.method || "GET", headers });
+  const res = await fetch(path, { method: opts.method || "GET", headers, body: opts.body });
   if (res.status === 401 && state.token) {
     logout();
     throw new Error("会话已失效，请重新登录");
@@ -382,8 +382,8 @@ function route() {
     a.classList.toggle("active", hash.startsWith("#/" + a.dataset.nav)));
   if (!state.token && hash !== "#/login") { showLogin(); return; }
   const m = hash.match(/^#\/project\/(.+)$/) || hash.match(/^#\/generate\/(.+)$/);
-  if (hash.startsWith("#/project/")) return viewProject(decodeURIComponent(hash.slice(11)));
-  if (hash.startsWith("#/generate/")) return viewGenerate(decodeURIComponent(hash.slice(12)));
+  if (hash.startsWith("#/project/")) return viewProject(decodeURIComponent(hash.slice(10)));
+  if (hash.startsWith("#/generate/")) return viewGenerate(decodeURIComponent(hash.slice(11)));
   if (hash.startsWith("#/deploy")) return viewDeploy();
   return viewProjects();
 }
