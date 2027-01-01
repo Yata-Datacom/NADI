@@ -4,7 +4,7 @@
 
 <img src="assets/nadi_logo.png" width="96" alt="NADI" />
 
-# NADI 网络自动化交付工具
+# NADI
 
 **厂商无关的交换机批量零接触开局（ZTP）工具 —— DHCP option 66/67 + TFTP（华为 / 思科 / 通用预设）**
 
