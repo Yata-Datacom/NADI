@@ -1,7 +1,7 @@
 """NadtService：项目库编排（列表/创建/读写/校验/生成/TFTP 控制）。
 
 设计约定：
-  * 数据目录（NADT_DATA_DIR）是单一事实源：projects/*.nadt + output/；
+  * 数据目录（NADI_DATA_DIR）是单一事实源：projects/*.nadi + output/；
     内存只持缓存，按 mtime 失效，任何写操作立即落盘；
   * 每项目一把锁，避免同项目并发写冲突（桌面端勿与 web 同开同一项目）；
   * 凭据 write-only：对外 payload 一律脱敏（MASK），更新时 ****** 或缺省保留旧值；
@@ -16,8 +16,8 @@ import threading
 from dataclasses import asdict
 
 import nadt
-from nadt2_lib import services as core
-from nadt2_lib.model import Credential, Project, Settings
+from nadi_lib import services as core
+from nadi_lib.model import Credential, Project, Settings
 
 MASK = "******"
 _SAFE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,120}$")
@@ -90,7 +90,7 @@ class NadtService:
 
     def _path_for(self, pid: str) -> str:
         pid = _safe_filename(pid)
-        return os.path.join(self.projects_dir, pid + ".nadt")
+        return os.path.join(self.projects_dir, pid + ".nadi")
 
     def _lock_for(self, pid: str) -> threading.Lock:
         with self._lock:
@@ -120,9 +120,9 @@ class NadtService:
         with self._lock:
             items = []
             for fname in sorted(os.listdir(self.projects_dir)):
-                if not fname.endswith(".nadt"):
+                if not fname.endswith(".nadi"):
                     continue
-                pid = fname[:-len(".nadt")]
+                pid = fname[:-len(".nadi")]
                 try:
                     p = self._load(pid)
                 except (ValueError, OSError):

@@ -1,10 +1,10 @@
 <div align="center">
 
-![CI](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Yata-Datacom/NADI/actions/workflows/ci.yml/badge.svg)
 
-<img src="assets/nadt_logo.png" width="96" alt="NADT" />
+<img src="assets/nadi_logo.png" width="96" alt="NADI" />
 
-# NADT 网络自动化交付工具
+# NADI 网络自动化交付工具
 
 **厂商无关的交换机批量零接触开局（ZTP）工具 —— DHCP option 66/67 + TFTP（华为 / 思科 / 通用预设）**
 
@@ -15,12 +15,12 @@
 <img src="https://img.shields.io/badge/Python-3.10%2B-81A1C1?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
 <img src="https://img.shields.io/badge/Platform-Windows-88C0D0?style=for-the-badge&logo=windows11&logoColor=white" alt="Platform: Windows" />
 <img src="https://img.shields.io/badge/License-MIT-8FBCBB?style=for-the-badge" alt="License: MIT" />
-<a href="https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/ci?style=for-the-badge&label=CI&color=5E81AC&logo=githubactions&logoColor=white" alt="CI" /></a>
-<a href="https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/build?style=for-the-badge&label=Build%20EXE&color=5E81AC&logo=githubactions&logoColor=white" alt="Build EXE" /></a>
+<a href="https://github.com/Yata-Datacom/NADI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADI/ci?style=for-the-badge&label=CI&color=5E81AC&logo=githubactions&logoColor=white" alt="CI" /></a>
+<a href="https://github.com/Yata-Datacom/NADI/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADI/build?style=for-the-badge&label=Build%20EXE&color=5E81AC&logo=githubactions&logoColor=white" alt="Build EXE" /></a>
 
 </div>
 
-> 给网络工程师与交付/实施人员的**装机工作台**：一个 `.nadt` 项目文件装下设备、模板、凭据和生成设置，
+> 给网络工程师与交付/实施人员的**装机工作台**：一个 `.nadi` 项目文件装下设备、模板、凭据和生成设置，
 > 在一个方案页完成「选模板 → 填参数 → 校验 → 看 Diff → 生成 → TFTP/DHCP 部署」。
 
 > ⚠️ **预览版 PREVIEW** —— 本工具仍在持续完善中（部分 UI 与文档待打磨、少数场景未覆盖），
@@ -28,10 +28,10 @@
 >
 > 使用前请务必：① 把设备清单里的示例口令/凭据换成你自己的；② 在实验环境验证后再用于生产。
 
-**NADT 2.0 是一次彻底重构**：从「多个页签 + 全局设备库」升级为**项目文件 + 方案工作台 + 校验/Diff + 凭据保护**。
+**NADI 2.0 是一次彻底重构**：从「多个页签 + 全局设备库」升级为**项目文件 + 方案工作台 + 校验/Diff + 凭据保护**。
 原有 1.x 的 Excel 宏工作流、TFTP、DHCP、U 盘包能力全部保留，并可一键导入旧 xlsm 工作簿。
 
-- **项目文件**：`.nadt` = 设备 + 模板 + 类型映射 + 凭据 + 生成设置 + 最近生成清单
+- **项目文件**：`.nadi` = 设备 + 模板 + 类型映射 + 凭据 + 生成设置 + 最近生成清单
 - **方案工作台**：模板占位符自动生成表格列；Excel 区域粘贴、双击编辑、批量填充/序列/查找替换
 - **校验 + Diff**：F6 校验，问题列表双击跳到对应设备/字段；生成前先看新增/修改/不变和逐文件 Diff
 - **凭据保护**：项目凭据用 Windows DPAPI（当前用户）加密保存，界面与 Diff 默认打码
@@ -40,32 +40,32 @@
 **v2.0.1** · [CHANGELOG](CHANGELOG.md) · [使用指南](docs/USER_GUIDE.zh-CN.md) · [开发与测试](#-开发与测试)
 
 <p align="center">
-  <img src="assets/nadt2-plan.png" width="920" alt="NADT 2.0 方案工作台" />
+  <img src="assets/nadi-plan.png" width="920" alt="NADI 2.0 方案工作台" />
 </p>
 
 ---
 
 ## 🌐 Web 控制台（v2.1.0 分支预览）
 
-除桌面单文件 exe 外，`bot/nadt-web-console` 分支提供**前后端分离的 Web 控制台**：FastAPI 单进程 + 原生 JS 控制台（无构建链），浏览器打开即可管理项目、生成配置与部署。
+除桌面单文件 exe 外，`bot/nadi-web-console` 分支提供**前后端分离的 Web 控制台**：FastAPI 单进程 + 原生 JS 控制台（无构建链），浏览器打开即可管理项目、生成配置与部署。
 
 - **JWT 登录**：口令经环境变量注入，会话令牌只存内存，刷新即重登
 - **凭据只写**：界面回显 `******`，写入不回读
 - **全流程在线**：项目 CRUD → 校验 / 预演 / 生成 → 输出下载 → DHCP 片段与内置 TFTP
-- **部署**：`pip install -r requirements-web.txt` 后 `python -m nadt_web`，或 `docker compose up -d`；方案见 [ARCHITECTURE_WEB.md](docs/ARCHITECTURE_WEB.md)
+- **部署**：`pip install -r requirements-web.txt` 后 `python -m nadi_web`，或 `docker compose up -d`；方案见 [ARCHITECTURE_WEB.md](docs/ARCHITECTURE_WEB.md)
 
 <p align="center">
-  <img src="assets/nadt-web-console.png" width="920" alt="NADT Web 控制台 · 项目工作台" />
+  <img src="assets/nadi-web-console.png" width="920" alt="NADI Web 控制台 · 项目工作台" />
 </p>
 <p align="center">
-  <img src="assets/nadt-web-deploy.png" width="920" alt="NADT Web 控制台 · DHCP 片段与内置 TFTP" />
+  <img src="assets/nadi-web-deploy.png" width="920" alt="NADI Web 控制台 · DHCP 片段与内置 TFTP" />
 </p>
 
 ---
 
 ## ⬇️ 下载
 
-**⬇️ 下载：** [Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases)（Windows 单文件 exe，免安装、无需 Python）
+**⬇️ 下载：** [Releases](https://github.com/Yata-Datacom/NADI/releases)（Windows 单文件 exe，免安装、无需 Python）
 
 ### 📖 文档
 
@@ -79,7 +79,7 @@
 
 ### 它做什么
 
-NADT 通过网络批量开局交换机，全程不用 Console：
+NADI 通过网络批量开局交换机，全程不用 Console：
 
 1. 全新交换机开机，从你的 DHCP 服务器拿到地址。
 2. DHCP 应答里带着 option 66/67（`tftp-server-name` / `bootfile-name`），指向你的 TFTP 服务器。
@@ -105,12 +105,12 @@ NADT 通过网络批量开局交换机，全程不用 Console：
 
 ```bash
 python -m pip install -e ".[excel]"
-python nadt2.py            # NADT 2.0 新界面；或命令行入口：nadt2 / nadt
+python nadi.py            # NADI 2.0 新界面；或命令行入口：nadi / nadi2
 ```
 
-…或直接从 [Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases) 下载单文件 exe（Windows，无需 Python）。
+…或直接从 [Releases](https://github.com/Yata-Datacom/NADI/releases) 下载单文件 exe（Windows，无需 Python）。
 
-1. 打开/新建一个 `.nadt` 项目（`Ctrl+N` / `Ctrl+O`；旧工作簿点「导入旧工作簿」）
+1. 打开/新建一个 `.nadi` 项目（`Ctrl+N` / `Ctrl+O`；旧工作簿点「导入旧工作簿」）
 2. 在 **方案** 页选模板，左侧表格填参数（双击或 `Ctrl+V` 粘贴 Excel 区域）
 3. `F6` 校验；双击问题跳到对应设备/字段
 4. 选文件名规则/后缀/输出目录，点「生成…」→ 在预检窗口逐文件看 Diff → 写入
@@ -122,7 +122,7 @@ python nadt2.py            # NADT 2.0 新界面；或命令行入口：nadt2 / n
 
 - 这是**预览版**发布，生产使用前请先在实验环境验证。
 - 请先把设备清单与模板里的示例凭据换成你自己的。
-- **隐私提醒：** 不要把真实的 `.nadt` 项目文件、设备清单、截图或凭据提交到公开仓库；
+- **隐私提醒：** 不要把真实的 `.nadi` 项目文件、设备清单、截图或凭据提交到公开仓库；
   本仓库截图全部使用合成演示数据。
 - 深入文档（Excel 模板导入、U 盘 ZTP 包、`lswnet.cfg` 版本文件、DHCP 模式、几千台设备规模）见下文各节。
 
@@ -130,7 +130,7 @@ python nadt2.py            # NADT 2.0 新界面；或命令行入口：nadt2 / n
 
 ## 🏭 厂商无关设计
 
-NADT 核心引擎与厂商无关（设备清单 + 模板渲染 + cfg 生成），华为只是其中一个"预设"：
+NADI 核心引擎与厂商无关（设备清单 + 模板渲染 + cfg 生成），华为只是其中一个"预设"：
 
 | 预设 | 引导文件 | ESN 映射表 | DHCP 输出 |
 | :-- | :-- | :-- | :-- |
@@ -146,7 +146,7 @@ NADT 核心引擎与厂商无关（设备清单 + 模板渲染 + cfg 生成）�
 
 ---
 
-## 🆕 NADT 2.0 工作流
+## 🆕 NADI 2.0 工作流
 
 新版只有三个工作区（左侧导航）：
 
@@ -156,9 +156,9 @@ NADT 核心引擎与厂商无关（设备清单 + 模板渲染 + cfg 生成）�
 | **部署** | TFTP 服务器、DHCP option 66/67、EasyDeploy U 盘包 |
 | **项目** | 项目信息、模板库、凭据、项目变量、设置、最近项目 |
 
-### 项目文件 `.nadt`
+### 项目文件 `.nadi`
 
-一个 `.nadt` 就是一个完整方案，JSON 格式、可读可备份：
+一个 `.nadi` 就是一个完整方案，JSON 格式、可读可备份：
 
 - 设备清单（含扩展字段）
 - 全部模板文本 + 类型→模板映射
@@ -389,8 +389,8 @@ esn=[SN];vrpfile=[SOFTWARE].cc;patchfile=[PATCH].pat;cfgfile=[HOSTNAME].cfg;
 ## 📦 打包
 
 ```bash
-python -m PyInstaller --clean --noconfirm NADT.spec
-# 产物: dist/NADT 2.0.exe
+python -m PyInstaller --clean --noconfirm NADI.spec
+# 产物: dist/NADI 2.0.exe
 # 首次运行自动在 exe 旁生成 templates/ 和 output/
 ```
 
@@ -417,10 +417,10 @@ python -m pytest -q
 ruff check .
 
 # 打包单文件 exe（Windows）
-python -m PyInstaller --clean --noconfirm NADT.spec
+python -m PyInstaller --clean --noconfirm NADI.spec
 ```
 
-- 装好后也可用命令入口启动：`nadt`
+- 装好后也可用命令入口启动：`nadi`
 - 核心只用标准库；`openpyxl` 是可选依赖（设备清单 xlsx / Excel 模板导入导出），缺失时界面会提示而非崩溃
 - CI：`.github/workflows/ci.yml`（Windows 跑 pytest、Linux 跑 ruff）；`.github/workflows/build.yml`（打 tag 或手动触发 → 产出 exe artifact）
 - 版本号在 `pyproject.toml` 与 `nadt.__version__` **两处**，必须保持一致（有测试守着）
@@ -452,5 +452,5 @@ python -m PyInstaller --clean --noconfirm NADT.spec
 <img src="https://img.shields.io/badge/ztp-5E81AC?style=for-the-badge" alt="ztp" />
 
 <div align="center">
-<sub>MIT License · Yata-Datacom / NADT-Network-Automation-Deployment-Tool</sub>
+<sub>MIT License · Yata-Datacom / NADI</sub>
 </div>

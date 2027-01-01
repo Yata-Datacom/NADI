@@ -1,9 +1,9 @@
-"""认证模块：JWT 签发与验证（NADT web，约定沿用 Jalur web auth.py）。
+"""认证模块：JWT 签发与验证（NADI web，约定沿用 Jalur web auth.py）。
 
 安全约定：
-  * SECRET_KEY 必须来自环境变量 NADT_SECRET_KEY；缺失或短于 32 字节拒绝签发/验证
+  * SECRET_KEY 必须来自环境变量 NADI_SECRET_KEY；缺失或短于 32 字节拒绝签发/验证
     （HS256 要求 ≥256 bit，RFC 7518 §3.2；不回退硬编码默认值）。
-  * 登录口令来自环境变量 NADT_ADMIN_USER（默认 admin）/ NADT_ADMIN_PASSWORD；
+  * 登录口令来自环境变量 NADI_ADMIN_USER（默认 admin）/ NADI_ADMIN_PASSWORD；
     口令未配置时登录端点整体关闭（403），防止匿名铸票。
   * PyJWT 是硬依赖（requirements-web.txt 已列）；缺失直接报错，不静默降级。
 """
@@ -25,21 +25,21 @@ ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24  # 24 小时
 
 
 def secret_key() -> str:
-    key = os.environ.get("NADT_SECRET_KEY", "")
+    key = os.environ.get("NADI_SECRET_KEY", "")
     if not key:
         raise RuntimeError(
-            "未设置 NADT_SECRET_KEY：请生成强随机密钥并写入环境变量"
+            "未设置 NADI_SECRET_KEY：请生成强随机密钥并写入环境变量"
             "（例：python -c \"import secrets; print(secrets.token_hex(32))\"）")
     if len(key.encode("utf-8")) < 32:
         raise RuntimeError(
-            "NADT_SECRET_KEY 强度不足：HS256 要求密钥至少 32 字节"
+            "NADI_SECRET_KEY 强度不足：HS256 要求密钥至少 32 字节"
             "（例：python -c \"import secrets; print(secrets.token_hex(32))\"）")
     return key
 
 
 def admin_credentials() -> tuple[str, str]:
-    return (os.environ.get("NADT_ADMIN_USER", "").strip() or "admin",
-            os.environ.get("NADT_ADMIN_PASSWORD", ""))
+    return (os.environ.get("NADI_ADMIN_USER", "").strip() or "admin",
+            os.environ.get("NADI_ADMIN_PASSWORD", ""))
 
 
 def login_enabled() -> bool:

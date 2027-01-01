@@ -1,9 +1,9 @@
-# NADT 2.0 User Guide
+# NADI 2.0 User Guide
 
-> Applies to **NADT 2.0.1**. The UI is in Chinese; this guide uses the same labels with English explanations.
+> Applies to **NADI 2.0.1**. The UI is in Chinese; this guide uses the same labels with English explanations.
 > Example IPs, ESNs and credentials in screenshots are fictional.
 
-> **Privacy:** do not commit real `.nadt` project files, device lists, screenshots or credentials to a public
+> **Privacy:** do not commit real `.nadi` project files, device lists, screenshots or credentials to a public
 > repository. The screenshots in this guide use synthetic demo data.
 
 - [简体中文使用指南](USER_GUIDE.zh-CN.md)
@@ -11,16 +11,16 @@
 
 ---
 
-## 1. What NADT does
+## 1. What NADI does
 
-NADT turns a spreadsheet-like device list plus a text template into one `.cfg` per switch. The switch can then
+NADI turns a spreadsheet-like device list plus a text template into one `.cfg` per switch. The switch can then
 be provisioned without a console cable:
 
 1. The switch boots and gets an address from DHCP.
-2. DHCP option 66/67 points it at the NADT TFTP server.
+2. DHCP option 66/67 points it at the NADI TFTP server.
 3. The switch downloads **its own** config (rendered from `{{placeholders}}`) and applies it.
 
-NADT 2.0 adds a project file, a single plan workspace, validation, per-file diff before writing, batch editing,
+NADI 2.0 adds a project file, a single plan workspace, validation, per-file diff before writing, batch editing,
 and Windows DPAPI credential protection.
 
 ---
@@ -29,8 +29,8 @@ and Windows DPAPI credential protection.
 
 ### Option A: Windows exe
 
-Download `NADT 2.0.exe` from
-[Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases/latest), put it in a writable folder, and run it.
+Download `NADI 2.0.exe` from
+[Releases](https://github.com/Yata-Datacom/NADI/releases/latest), put it in a writable folder, and run it.
 No Python installation is required.
 
 > The exe is unsigned. Windows SmartScreen may ask for confirmation.
@@ -40,17 +40,17 @@ No Python installation is required.
 Requirements: **Python 3.10+**, Windows recommended.
 
 ```bash
-git clone https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool.git
-cd NADT-Network-Automation-Deployment-Tool
+git clone https://github.com/Yata-Datacom/NADI.git
+cd NADI
 python -m pip install -e ".[excel]"
-python nadt2.py
+python nadi.py
 ```
 
 After installation, these console entries are available:
 
 | Command | What it starts |
 | :-- | :-- |
-| `nadt2` / `nadt` | NADT 2.0 UI |
+| `nadi` / `nadi2` | NADI 2.0 UI |
 | `nadt1` / `python nadt.py` | legacy 1.x UI |
 
 `openpyxl` is optional; it is only needed for Excel import/export.
@@ -59,20 +59,20 @@ After installation, these console entries are available:
 
 ## 3. Your first project
 
-1. Start NADT 2.0.
+1. Start NADI 2.0.
 2. Click **新建** (New) in the top bar or press `Ctrl+N`.
 3. Enter a project name.
-4. Click **保存** (Save) or press `Ctrl+S`; choose a `.nadt` file.
+4. Click **保存** (Save) or press `Ctrl+S`; choose a `.nadi` file.
 
-A `.nadt` file is the whole plan: devices, templates, type mapping, project variables, credentials and
+A `.nadi` file is the whole plan: devices, templates, type mapping, project variables, credentials and
 generation settings. It is a readable JSON file.
 
 - Saves are atomic and keep a `.bak` copy.
 - An `.autosave` recovery copy is written periodically.
 - Recent projects are available under **项目 → 最近打开**.
-- When opening a project with a newer autosave, NADT asks whether to restore it.
+- When opening a project with a newer autosave, NADI asks whether to restore it.
 
-![Plan workspace](../assets/nadt2-plan.png)
+![Plan workspace](../assets/nadi-plan.png)
 
 ---
 
@@ -150,7 +150,7 @@ Open **批量 ▾** (Batch) in the device toolbar:
 
 Press `F6` or click **校验 F6**.
 
-NADT checks:
+NADI checks:
 
 - duplicate hostnames and duplicate ESNs
 - placeholders with no value
@@ -160,7 +160,7 @@ NADT checks:
 - missing target devices for the selected scope
 
 The result appears in the **问题** (Issues) tab. Double-click a row to jump to the device and field. If the
-device is hidden by the current scope, NADT switches back to **全部设备** (All devices) automatically.
+device is hidden by the current scope, NADI switches back to **全部设备** (All devices) automatically.
 
 ### 4.5 Preview and diff
 
@@ -173,10 +173,10 @@ Click **生成…** (Generate) to build a **generation plan** without writing an
 - per-file unified diff on the right
 - **显示敏感值** toggles credential masking
 
-Only after **写入 N 个文件** (Write N files) does NADT write to disk. Unchanged files are not rewritten.
+Only after **写入 N 个文件** (Write N files) does NADI write to disk. Unchanged files are not rewritten.
 The result is kept in the **变更 / Diff** tab.
 
-![Preflight diff](../assets/nadt2-preflight.png)
+![Preflight diff](../assets/nadi-preflight.png)
 
 ### 4.6 Output settings
 
@@ -197,12 +197,12 @@ The result is kept in the **变更 / Diff** tab.
 
 Open **项目** (`Ctrl+3`).
 
-![Project settings](../assets/nadt2-project.png)
+![Project settings](../assets/nadi-project.png)
 
 ### 5.1 Basic information
 
 - edit the project name and click **应用**
-- **保存项目** writes the `.nadt` file
+- **保存项目** writes the `.nadi` file
 - **另存为…** saves a copy
 
 ### 5.2 Template library
@@ -267,7 +267,7 @@ accordingly.
 4. Fill system software/pattern if needed.
 5. Click generate.
 
-NADT writes `usb_config.ini` and copies the `.cfg` files into the USB folder.
+NADI writes `usb_config.ini` and copies the `.cfg` files into the USB folder.
 
 ---
 
@@ -277,7 +277,7 @@ Existing 1.x / macro workbooks can be imported in one click:
 
 1. **导入 ▾ → 导入旧 xlsm 工作簿…** in the device toolbar, or **项目 → 导入旧 xlsm 工作簿…**
 2. Choose the workbook.
-3. NADT recognizes template sheets (sheet name = type, A1 title or column A with `{{placeholders}}`) and
+3. NADI recognizes template sheets (sheet name = type, A1 title or column A with `{{placeholders}}`) and
    imports templates, devices, parameters and the `lswnet` ESN map.
 4. Review **校验 F6**, then generate.
 
@@ -315,7 +315,7 @@ exchange spreadsheets.
 | Credential is empty after moving project | DPAPI is user/machine-bound; re-enter the credential |
 | `模板缺少变量` | add the variable to the device, project variables, or credentials; press 刷新参数列 |
 | No devices generated | check the **范围** scope and the template type mapping |
-| Output path wrong | relative paths resolve against the `.nadt` file; use an absolute path if needed |
+| Output path wrong | relative paths resolve against the `.nadi` file; use an absolute path if needed |
 | Excel import fails | install `openpyxl`: `pip install -e ".[excel]"` |
 | UI looks cramped | minimum window size is 1160×740; maximize for more table columns |
 
@@ -325,13 +325,13 @@ exchange spreadsheets.
 
 | File | Purpose |
 | :-- | :-- |
-| `*.nadt` | project file (JSON) |
-| `*.nadt.bak` | previous version on save |
-| `*.nadt.autosave` | periodic recovery copy |
+| `*.nadi` | project file (JSON) |
+| `*.nadi.bak` | previous version on save |
+| `*.nadi.autosave` | periodic recovery copy |
 | output folder | generated `.cfg`, `lswnet.cfg`, manifest |
-| `%APPDATA%\NADT2` | recent projects / app config |
+| `%APPDATA%\NADI2` | recent projects / app config |
 
-- Treat the `.nadt` file as sensitive: device names, IPs, notes and template text are plaintext JSON.
+- Treat the `.nadi` file as sensitive: device names, IPs, notes and template text are plaintext JSON.
 - Credentials are DPAPI-protected; they are not portable across Windows users/machines by design.
 - Review generated configs and test in a lab before production.
 - This is a **preview** release; see the warnings in the README.
@@ -340,7 +340,7 @@ exchange spreadsheets.
 
 ## 11. Template language reference
 
-NADT uses a deliberately small, line-oriented template language. The output is plain text; NADT does not parse
+NADI uses a deliberately small, line-oriented template language. The output is plain text; NADI does not parse
 the vendor CLI.
 
 ### 11.1 Variables
@@ -352,7 +352,7 @@ ip address {{mgmt_ip}} {{mask}}
 
 - A variable is replaced with the resolved value.
 - Variable names are case-sensitive; keep them consistent between the template and the grid.
-- If any `{{variable}}` remains after rendering, generation stops with `模板缺少变量: …`. NADT never writes a
+- If any `{{variable}}` remains after rendering, generation stops with `模板缺少变量: …`. NADI never writes a
   literal `{{...}}` to a switch.
 - A variable can be supplied by a standard device field, an extended field, a project variable, or a credential.
   See section 12 for precedence.
@@ -522,7 +522,7 @@ return
 
 1. Select `access-demo.cfg` on **方案**.
 2. Set **范围** to **仅当前模板类型**.
-3. Set **输出目录** to `C:\NADT-Demo\output`.
+3. Set **输出目录** to `C:\NADI-Demo\output`.
 4. Press `F6`; fix all errors.
 5. Press `F5`; review the diff for `SW-DEMO-01.cfg`.
 6. Click **写入 N 个文件**.
@@ -531,7 +531,7 @@ return
 Expected files:
 
 ```text
-C:\NADT-Demo\output\access-demo\
+C:\NADI-Demo\output\access-demo\
   SW-DEMO-01.cfg
   SW-DEMO-02.cfg
   SW-DEMO-03.cfg
@@ -563,7 +563,7 @@ C:\NADT-Demo\output\access-demo\
 | `当前范围没有设备` | switch **范围** to 全部设备 or fix the type mapping |
 | `模板为空` | paste the template text and click 保存模板 |
 
-Double-click an issue to jump to the row and column. If the device is hidden by the scope, NADT switches to
+Double-click an issue to jump to the row and column. If the device is hidden by the scope, NADI switches to
 全部设备.
 
 ### 14.3 Generation statuses
@@ -575,7 +575,7 @@ Double-click an issue to jump to the row and column. If the device is hidden by 
 | `不变` | file exists and content is identical | no |
 | `错误` | rendering or filename error for that device | no |
 
-The manifest under the `.nadt` file records the last run; the diff itself is computed against the actual files
+The manifest under the `.nadi` file records the last run; the diff itself is computed against the actual files
 on disk, not just the manifest.
 
 ### 14.4 Single-file mode
@@ -642,7 +642,7 @@ use `stack_member_id`.
 
 Before a delivery cutover:
 
-- save the `.nadt` file;
+- save the `.nadi` file;
 - copy the generated output folder (including `lswnet.cfg` if used);
 - export an xlsm-compatible workbook if the team still uses Excel;
 - record the version (`v2.0.1`) and the generation folder;
@@ -650,7 +650,7 @@ Before a delivery cutover:
 
 ### 16.3 Moving to another machine
 
-1. Copy the `.nadt` file and its output folder.
+1. Copy the `.nadi` file and its output folder.
 2. Open the project; re-enter credentials because DPAPI does not transfer across users/machines.
 3. Check **项目 → 设置** and adjust the output path if the folder moved.
 4. Run `F6` and a preview before generating.
@@ -661,10 +661,10 @@ Before a delivery cutover:
 
 **Do I need Python?** No, if you use the exe. Python is only needed for source runs and Excel support.
 
-**Where is the 1.x UI?** Run `python nadt.py` or `nadt1`. The default `nadt`/`nadt2` commands start 2.0.
+**Where is the 1.x UI?** Run `python nadt.py` or `nadt1`. The default `nadi`/`nadi2` commands start 2.0.
 
 **Why did my template text disappear?** The editor is saved when you press **保存模板**, `Ctrl+S`, or generate.
-If you switch templates with unsaved edits, NADT asks first.
+If you switch templates with unsaved edits, NADI asks first.
 
 **Why are no files generated?** Check the scope, type mapping, template, and validation. `不变` files are
 intentionally not rewritten.
@@ -672,7 +672,7 @@ intentionally not rewritten.
 **Why does the diff show a password as dots?** Credential masking is on. Use **显示敏感值** only on a trusted
 screen.
 
-**Can I use a `.nadt` file in Git?** It is readable JSON; credentials are DPAPI-protected, but device names and
+**Can I use a `.nadi` file in Git?** It is readable JSON; credentials are DPAPI-protected, but device names and
 IPs are not. Keep it in a private repository or outside version control.
 
 **Can I have multiple templates per project?** Yes. Add templates in the project library, set a default, and
@@ -695,7 +695,7 @@ DEMO-ESN-0003,SW-DEMO-03,SW,198.51.100.11,20,120,255.255.255.0,198.51.100.254,�
 
 | Term | Meaning |
 | :-- | :-- |
-| `.nadt` | project file: device data, templates, settings, credentials |
+| `.nadi` | project file: device data, templates, settings, credentials |
 | Plan | the main data/template/generate workspace |
 | Scope | which devices are targeted (all vs. current template type) |
 | Preflight | generation plan with per-file diff before writing |

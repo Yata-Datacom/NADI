@@ -1,4 +1,4 @@
-"""NADT 2.0 视觉主题。"""
+"""NADI 2.0 视觉主题。"""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""NADT 测试公共夹具 / shared fixtures.
+"""NADI 测试公共夹具 / shared fixtures.
 
 两条硬规则（每次跑测试都自动强制）:
   1. 只用虚构数据：主机名 SW-1-1F、ESN 0000-1111-2222、网段 192.0.2.x。

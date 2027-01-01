@@ -1,12 +1,12 @@
-"""NADT 2.0 项目模型 / 服务测试。"""
+"""NADI 2.0 项目模型 / 服务测试。"""
 
 import os
 
 import openpyxl
 
-from nadt2_lib import secrets
-from nadt2_lib.model import Credential, Project, Template
-from nadt2_lib import services
+from nadi_lib import secrets
+from nadi_lib.model import Credential, Project, Template
+from nadi_lib import services
 
 
 def _project() -> Project:
@@ -30,7 +30,7 @@ def _project() -> Project:
 
 def test_project_save_load_roundtrip(tmp_path):
     p = _project()
-    path = tmp_path / "demo.nadt"
+    path = tmp_path / "demo.nadi"
     p.save(str(path))
     loaded = Project.load(str(path))
     assert loaded.name == "测试方案"
@@ -42,10 +42,10 @@ def test_project_save_load_roundtrip(tmp_path):
 
 def test_project_file_is_json_and_no_plain_secret(tmp_path):
     p = _project()
-    path = tmp_path / "demo.nadt"
+    path = tmp_path / "demo.nadi"
     p.save(str(path))
     text = path.read_text(encoding="utf-8")
-    assert '"format": "nadt-project"' in text
+    assert '"format": "nadi-project"' in text
     assert "TopSecret!" not in text
 
 
@@ -165,7 +165,7 @@ def test_export_workbook_roundtrip(tmp_path):
 
 def test_project_autosave(tmp_path):
     p = _project()
-    p.path = str(tmp_path / "p.nadt")
+    p.path = str(tmp_path / "p.nadi")
     p.write_autosave()
     assert os.path.isfile(p.autosave_path())
     p.clear_autosave()

@@ -330,7 +330,7 @@ class Generator:
                 continue
             path = os.path.join(plan.out_dir, f.name)
             try:
-                fd, tmp = tempfile.mkstemp(prefix=".nadt-out-", dir=plan.out_dir)
+                fd, tmp = tempfile.mkstemp(prefix=".nadi-out-", dir=plan.out_dir)
                 with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
                     fh.write(f.content)
                 os.replace(tmp, path)

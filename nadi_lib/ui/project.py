@@ -23,7 +23,7 @@ class ProjectPage(ttk.Frame):
 
         header = PageHeader(
             self, "项目设置",
-            "一个 .nadt 装下设备、模板、凭据和生成设置",
+            "一个 .nadi 装下设备、模板、凭据和生成设置",
             "Ctrl+3 切换工作区")
         header.pack(fill=tk.X, padx=12, pady=(10, 0))
 
@@ -48,7 +48,7 @@ class ProjectPage(ttk.Frame):
 
     # ── 项目信息 ──
     def _build_info(self, parent):
-        card = self._card(parent, "基本信息", "一个 .nadt 文件就是一个完整方案：设备、模板、凭据、生成设置。")
+        card = self._card(parent, "基本信息", "一个 .nadi 文件就是一个完整方案：设备、模板、凭据、生成设置。")
         row = ttk.Frame(card)
         row.pack(fill=tk.X)
         ttk.Label(row, text="名称").pack(side=tk.LEFT)

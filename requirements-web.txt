@@ -1,4 +1,4 @@
-# NADT Web 控制台后端依赖（核心引擎仍只用标准库；本文件仅 server 端需要）
+# NADI Web 控制台后端依赖（核心引擎仍只用标准库；本文件仅 server 端需要）
 fastapi>=0.110
 uvicorn[standard]>=0.29
 PyJWT>=2.8

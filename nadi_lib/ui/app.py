@@ -1,4 +1,4 @@
-"""NADT 2.0 主窗口：项目文件、菜单、导航、状态栏、撤销/自动保存。"""
+"""NADI 2.0 主窗口：项目文件、菜单、导航、状态栏、撤销/自动保存。"""
 
 from __future__ import annotations
 
@@ -17,13 +17,13 @@ from .project import ProjectPage
 from .widgets import Tooltip, center_window
 
 
-class NadtApp:
+class NadiApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title(f"{APP_NAME} {__version__}")
         theme.setup(root)
         try:
-            icon = os.path.join(nadt.ASSET_DIR, "nadt.ico")
+            icon = os.path.join(nadt.ASSET_DIR, "nadi.ico")
             if os.path.isfile(icon):
                 self.root.iconbitmap(default=icon)
         except tk.TclError:
@@ -91,7 +91,7 @@ class NadtApp:
         actions = tk.Frame(header, bg=theme.NAVY)
         actions.pack(side=tk.RIGHT, padx=(0, 12))
         for text, cmd, tip in (("新建", self.new_project, "新建项目  Ctrl+N"),
-                               ("打开", self.open_project, "打开 .nadt 项目  Ctrl+O"),
+                               ("打开", self.open_project, "打开 .nadi 项目  Ctrl+O"),
                                ("保存", self.save_project, "保存项目  Ctrl+S")):
             btn = tk.Button(actions, text=text, command=cmd, bg=theme.NAVY2,
                             fg="#cbd5e1", activebackground="#334155",
@@ -121,7 +121,7 @@ class NadtApp:
             btn.pack(fill="x", padx=8, pady=3)
             self.nav[key] = btn
         tk.Frame(rail, bg=theme.NAVY).pack(fill=tk.BOTH, expand=True)
-        tk.Label(rail, text="NADT 2.0 · 零接触开局", bg=theme.NAVY, fg="#475569",
+        tk.Label(rail, text="NADI 2.0 · 零接触开局", bg=theme.NAVY, fg="#475569",
                  font=("Microsoft YaHei UI", 7)).pack(pady=12)
 
         content = ttk.Frame(body)
@@ -142,7 +142,7 @@ class NadtApp:
         bar = tk.Frame(self.root, bg=theme.PANEL, highlightthickness=1,
                        highlightbackground=theme.LINE)
         bar.grid(row=2, column=0, sticky="ew")
-        self.status_var = tk.StringVar(value="就绪 · 新建方案，或打开一个 .nadt 项目")
+        self.status_var = tk.StringVar(value="就绪 · 新建方案，或打开一个 .nadi 项目")
         tk.Label(bar, text="●", bg=theme.PANEL, fg=theme.GREEN,
                  font=("Microsoft YaHei UI", 8), padx=14, pady=6).pack(side=tk.LEFT)
         tk.Label(bar, textvariable=self.status_var, bg=theme.PANEL, fg=theme.FG,
@@ -204,7 +204,7 @@ class NadtApp:
 
         m_help = tk.Menu(menubar, tearoff=0)
         m_help.add_command(label="快捷键", command=self.show_shortcuts)
-        m_help.add_command(label="关于 NADT 2.0", command=self.show_about)
+        m_help.add_command(label="关于 NADI 2.0", command=self.show_about)
         menubar.add_cascade(label="帮助", menu=m_help)
         self.root.config(menu=menubar)
         self._refresh_recent_menu()
@@ -315,7 +315,7 @@ class NadtApp:
         if not self.maybe_save():
             return
         path = path or filedialog.askopenfilename(
-            title="打开 NADT 项目", filetypes=[("NADT 项目", "*.nadt"),
+            title="打开 NADI 项目", filetypes=[("NADI 项目", "*.nadi"),
                                                ("所有文件", "*.*")])
         if not path:
             return
@@ -353,9 +353,9 @@ class NadtApp:
         path = p.path
         if save_as or not path:
             path = filedialog.asksaveasfilename(
-                title="保存 NADT 项目", defaultextension=".nadt",
-                initialfile=f"{p.name}.nadt",
-                filetypes=[("NADT 项目", "*.nadt")])
+                title="保存 NADI 项目", defaultextension=".nadi",
+                initialfile=f"{p.name}.nadi",
+                filetypes=[("NADI 项目", "*.nadi")])
             if not path:
                 return False
         try:
@@ -494,15 +494,15 @@ class NadtApp:
 
     def show_about(self):
         messagebox.showinfo(
-            "关于 NADT 2.0",
-            f"NADT {__version__}\nNetwork Automation Deployment Tool\n\n"
+            "关于 NADI 2.0",
+            f"NADI {__version__}\nNetwork Automation Deployment Tool\n\n"
             "项目文件 + 模板驱动数据表 + 校验/Diff + 凭据保护\n"
             "核心渲染基于 DHCP option 66/67 + TFTP 的零接触开局。")
 
 
 def main():
     root = tk.Tk()
-    NadtApp(root)
+    NadiApp(root)
     root.mainloop()
 
 

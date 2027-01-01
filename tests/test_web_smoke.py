@@ -1,4 +1,4 @@
-"""NADT Web 控制台冒烟测试：鉴权全流程 + 核心 API + 安全红线。
+"""NADI Web 控制台冒烟测试：鉴权全流程 + 核心 API + 安全红线。
 
 约定（与 tests/conftest.py 一致）：
   * 只用虚构数据（SW-1-1F、192.0.2.x、ESN 0000-1111-2222）；
@@ -34,12 +34,12 @@ PASSWORD = _test_password()
 @pytest.fixture()
 def client(tmp_path, monkeypatch):
     """每个用例独立数据目录 + 注入的测试密钥/口令。"""
-    monkeypatch.setenv("NADT_SECRET_KEY", SECRET)
-    monkeypatch.setenv("NADT_ADMIN_USER", "admin")
-    monkeypatch.setenv("NADT_ADMIN_PASSWORD", PASSWORD)
-    monkeypatch.setenv("NADT_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("NADI_SECRET_KEY", SECRET)
+    monkeypatch.setenv("NADI_ADMIN_USER", "admin")
+    monkeypatch.setenv("NADI_ADMIN_PASSWORD", PASSWORD)
+    monkeypatch.setenv("NADI_DATA_DIR", str(tmp_path / "data"))
     from fastapi.testclient import TestClient
-    from nadt_web.main import create_app
+    from nadi_web.main import create_app
     with TestClient(create_app()) as c:
         yield c
 
@@ -105,7 +105,7 @@ def test_login_issues_jwt(client):
 
 
 def test_login_disabled_without_password(client, monkeypatch):
-    monkeypatch.delenv("NADT_ADMIN_PASSWORD")
+    monkeypatch.delenv("NADI_ADMIN_PASSWORD")
     r = client.post("/api/v1/auth/login",
                     json={"username": "admin", "password": PASSWORD})
     assert r.status_code == 403
@@ -113,12 +113,12 @@ def test_login_disabled_without_password(client, monkeypatch):
 
 def test_weak_secret_key_rejected(client, monkeypatch):
     """密钥 <32 字节必须拒绝签发（HS256 RFC 7518 §3.2）。"""
-    from nadt_web import auth
-    monkeypatch.setenv("NADT_SECRET_KEY", " ***")
+    from nadi_web import auth
+    monkeypatch.setenv("NADI_SECRET_KEY", " ***")
     with pytest.raises(RuntimeError, match="32 字节"):
         auth.create_access_token("admin")
-    monkeypatch.setenv("NADT_SECRET_KEY", "")
-    with pytest.raises(RuntimeError, match="NADT_SECRET_KEY"):
+    monkeypatch.setenv("NADI_SECRET_KEY", "")
+    with pytest.raises(RuntimeError, match="NADI_SECRET_KEY"):
         auth.create_access_token("admin")
 
 
@@ -139,7 +139,7 @@ def test_project_crud_and_credential_mask(client):
     assert u2.status_code == 200
     # 项目文件确实落盘且凭据不是明文
     data_dir = client.app.state.service.data_dir
-    fpath = Path(data_dir) / "projects" / f"{pid}.nadt"
+    fpath = Path(data_dir) / "projects" / f"{pid}.nadi"
     assert fpath.is_file()
     text = fpath.read_text(encoding="utf-8")
     assert "Sup3r!secret" not in text

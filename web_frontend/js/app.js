@@ -1,4 +1,4 @@
-/* NADT Web 控制台 — 原生 JS SPA（无构建链）。
+/* NADI Web 控制台 — 原生 JS SPA（无构建链）。
  * 哈希路由：#/projects（默认）、#/project/<id>、#/generate/<id>、#/deploy。
  * JWT 只存内存（刷新需重登），401 一律回登录页。 */
 "use strict";

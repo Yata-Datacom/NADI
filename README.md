@@ -1,10 +1,10 @@
 <div align="center">
 
-![CI](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Yata-Datacom/NADI/actions/workflows/ci.yml/badge.svg)
 
-<img src="assets/nadt_logo.png" width="96" alt="NADT" />
+<img src="assets/nadi_logo.png" width="96" alt="NADI" />
 
-# NADT Network Automation Deployment Tool
+# NADI Network Automation Deployment Tool
 
 **Vendor-neutral zero-touch provisioning for network switches (ZTP) — DHCP option 66/67 + TFTP (Huawei / Cisco / generic presets).**
 
@@ -15,12 +15,12 @@
 <img src="https://img.shields.io/badge/Python-3.10%2B-81A1C1?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
 <img src="https://img.shields.io/badge/Platform-Windows-88C0D0?style=for-the-badge&logo=windows11&logoColor=white" alt="Platform: Windows" />
 <img src="https://img.shields.io/badge/License-MIT-8FBCBB?style=for-the-badge" alt="License: MIT" />
-<a href="https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/ci?style=for-the-badge&label=CI&color=5E81AC&logo=githubactions&logoColor=white" alt="CI" /></a>
-<a href="https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/build?style=for-the-badge&label=Build%20EXE&color=5E81AC&logo=githubactions&logoColor=white" alt="Build EXE" /></a>
+<a href="https://github.com/Yata-Datacom/NADI/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADI/ci?style=for-the-badge&label=CI&color=5E81AC&logo=githubactions&logoColor=white" alt="CI" /></a>
+<a href="https://github.com/Yata-Datacom/NADI/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/Yata-Datacom/NADI/build?style=for-the-badge&label=Build%20EXE&color=5E81AC&logo=githubactions&logoColor=white" alt="Build EXE" /></a>
 
 </div>
 
-> A provisioning workbench for network engineers: one `.nadt` project file holds devices, templates, credentials
+> A provisioning workbench for network engineers: one `.nadi` project file holds devices, templates, credentials
 > and generation settings; one Plan page takes you from template → data → validation → diff → generate → deploy.
 
 > ⚠️ **PREVIEW** — this tool is still being refined (some UI and docs still need polish, a few scenarios are not covered yet);
@@ -28,11 +28,11 @@
 >
 > Before use, please: ① replace the sample passwords/credentials in the device list with your own; ② validate in a lab before production.
 
-**NADT 2.0 is a full rewrite**: from “tabs + global device database” to **project files + a plan workspace +
+**NADI 2.0 is a full rewrite**: from “tabs + global device database” to **project files + a plan workspace +
 validation/diff + credential protection**. The 1.x Excel-macro workflow, TFTP, DHCP and USB packaging remain,
 and existing xlsm workbooks can be imported in one click.
 
-- **Project file** — `.nadt` = devices + templates + type map + credentials + generation settings + last manifest
+- **Project file** — `.nadi` = devices + templates + type map + credentials + generation settings + last manifest
 - **Plan workspace** — grid columns derived from template placeholders; Excel-range paste, inline edit,
   fill/sequence, find & replace
 - **Validation + diff** — `F6` validation with click-to-jump; preflight shows added/changed/unchanged files and
@@ -43,27 +43,27 @@ and existing xlsm workbooks can be imported in one click.
 **v2.0.1** · [CHANGELOG](CHANGELOG.md) · [User guide](docs/USER_GUIDE.md) · [Development & Tests](#-development--tests)
 
 <p align="center">
-  <img src="assets/nadt2-plan.png" width="920" alt="NADT 2.0 Plan workspace" />
+  <img src="assets/nadi-plan.png" width="920" alt="NADI 2.0 Plan workspace" />
 </p>
 
 ---
 
 ## 🌐 Web Console (v2.1.0 branch preview)
 
-Alongside the desktop single-file exe, the `bot/nadt-web-console` branch ships a **decoupled web console**:
+Alongside the desktop single-file exe, the `bot/nadi-web-console` branch ships a **decoupled web console**:
 a FastAPI single process plus a vanilla-JS frontend (no build chain) — open a browser to manage projects,
 generate configs and deploy.
 
 - **JWT login** — password injected via environment variable; session token kept in memory only
 - **Write-only credentials** — the UI echoes `******`; values are never read back
 - **End-to-end online flow** — project CRUD → validate / preflight / generate → output download → DHCP snippets and built-in TFTP
-- **Deploy** — `pip install -r requirements-web.txt` then `python -m nadt_web`, or `docker compose up -d`; see [ARCHITECTURE_WEB.md](docs/ARCHITECTURE_WEB.md)
+- **Deploy** — `pip install -r requirements-web.txt` then `python -m nadi_web`, or `docker compose up -d`; see [ARCHITECTURE_WEB.md](docs/ARCHITECTURE_WEB.md)
 
 <p align="center">
-  <img src="assets/nadt-web-console.png" width="920" alt="NADT web console · project workspace" />
+  <img src="assets/nadi-web-console.png" width="920" alt="NADI web console · project workspace" />
 </p>
 <p align="center">
-  <img src="assets/nadt-web-deploy.png" width="920" alt="NADT web console · DHCP snippets and built-in TFTP" />
+  <img src="assets/nadi-web-deploy.png" width="920" alt="NADI web console · DHCP snippets and built-in TFTP" />
 </p>
 
 ---
@@ -71,7 +71,7 @@ generate configs and deploy.
 ## ⬇️ Download
 
 Download the single-file Windows exe from
-[Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases) — no install, no Python required.
+[Releases](https://github.com/Yata-Datacom/NADI/releases) — no install, no Python required.
 
 ### 📖 Documentation
 
@@ -85,7 +85,7 @@ Download the single-file Windows exe from
 
 ### What it does
 
-NADT mass-provisions switches over the network, without ever touching a console:
+NADI mass-provisions switches over the network, without ever touching a console:
 
 1. A brand-new switch boots and gets an address from your DHCP server.
 2. The DHCP reply carries option 66/67 (`tftp-server-name` / `bootfile-name`) pointing at your TFTP server.
@@ -114,13 +114,13 @@ vendor-specific either: any text config (VRP / IOS / XR / NX-OS / …) works wit
 
 ```bash
 python -m pip install -e ".[excel]"
-python nadt2.py           # NADT 2.0 UI; console entry points: nadt2 / nadt
+python nadi.py           # NADI 2.0 UI; console entry points: nadi / nadi2
 ```
 
-…or simply grab the single-file exe from [Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases)
+…or simply grab the single-file exe from [Releases](https://github.com/Yata-Datacom/NADI/releases)
 (Windows, no Python required).
 
-1. New/open a `.nadt` project (`Ctrl+N` / `Ctrl+O`; click **Import legacy workbook** for an xlsm)
+1. New/open a `.nadi` project (`Ctrl+N` / `Ctrl+O`; click **Import legacy workbook** for an xlsm)
 2. On **Plan**, pick a template and fill the grid (double-click, or `Ctrl+V` an Excel range)
 3. `F6` validate; double-click a problem to jump to the device/field
 4. Choose filename rule / extension / output folder, click **Generate…**, review the per-file diff, write
@@ -132,7 +132,7 @@ The legacy 1.x UI is still available: `python nadt.py` (or the `nadt1` command).
 
 - This is a **preview** release — please validate in a lab before production use.
 - Replace the sample credentials in the device list and templates with your own first.
-- **Privacy:** do not commit real `.nadt` project files, device lists, screenshots or credentials to a public
+- **Privacy:** do not commit real `.nadi` project files, device lists, screenshots or credentials to a public
   repository. The screenshots in this repository use synthetic demo data.
 - In-depth docs (Excel template import, USB ZTP package, `lswnet.cfg` version files, DHCP modes,
   thousands-of-devices scale) are in the sections below.
@@ -141,7 +141,7 @@ The legacy 1.x UI is still available: `python nadt.py` (or the `nadt1` command).
 
 ## 🏭 Vendor-neutral by design
 
-The NADT core engine is vendor-neutral (device list + template rendering + cfg generation); Huawei is just one of the presets:
+The NADI core engine is vendor-neutral (device list + template rendering + cfg generation); Huawei is just one of the presets:
 
 | Preset | Bootstrap file | ESN mapping | DHCP output |
 | :-- | :-- | :-- | :-- |
@@ -157,7 +157,7 @@ The NADT core engine is vendor-neutral (device list + template rendering + cfg g
 
 ---
 
-## 🆕 NADT 2.0 workflow
+## 🆕 NADI 2.0 workflow
 
 Three workspaces in the left rail:
 
@@ -167,9 +167,9 @@ Three workspaces in the left rail:
 | **Deploy** | TFTP server, DHCP option 66/67, EasyDeploy USB package |
 | **Project** | project info, template library, credentials, variables, settings, recent projects |
 
-### Project file `.nadt`
+### Project file `.nadi`
 
-One `.nadt` file is a complete plan (readable JSON, easy to back up):
+One `.nadi` file is a complete plan (readable JSON, easy to back up):
 
 - device list, including extended fields
 - every template text plus the type → template map
@@ -404,8 +404,8 @@ esn=[SN];vrpfile=[SOFTWARE].cc;patchfile=[PATCH].pat;cfgfile=[HOSTNAME].cfg;
 ## 📦 Packaging
 
 ```bash
-python -m PyInstaller --clean --noconfirm NADT.spec
-# Output: dist/NADT 2.0.exe
+python -m PyInstaller --clean --noconfirm NADI.spec
+# Output: dist/NADI 2.0.exe
 # First run creates templates/ and output/ next to the exe
 ```
 
@@ -432,10 +432,10 @@ python -m pytest -q
 ruff check .
 
 # Build the single-file exe (Windows)
-python -m PyInstaller --clean --noconfirm NADT.spec
+python -m PyInstaller --clean --noconfirm NADI.spec
 ```
 
-- Once installed you can also launch via the console entry point: `nadt`
+- Once installed you can also launch via the console entry point: `nadi`
 - The core is standard-library only; `openpyxl` is an optional dependency (device-list xlsx / Excel template import-export) — when it is missing the UI warns instead of crashing
 - CI: `.github/workflows/ci.yml` (pytest on Windows, ruff on Linux); `.github/workflows/build.yml` (tag push or manual trigger → exe artifact)
 - The version number lives in **two** places, `pyproject.toml` and `nadt.__version__`, and they must match (a test guards it)
@@ -467,5 +467,5 @@ python -m PyInstaller --clean --noconfirm NADT.spec
 <img src="https://img.shields.io/badge/ztp-5E81AC?style=for-the-badge" alt="ztp" />
 
 <div align="center">
-<sub>MIT License · Yata-Datacom / NADT-Network-Automation-Deployment-Tool</sub>
+<sub>MIT License · Yata-Datacom / NADI</sub>
 </div>

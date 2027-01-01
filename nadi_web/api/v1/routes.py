@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 from ... import __version__
 from ...auth import authenticate, create_access_token, login_enabled
 from ...deps import get_current_user
-from ...services.nadt_service import NadtService, ProjectNotFound
+from ...services.nadi_service import NadtService, ProjectNotFound
 
 logger = logging.getLogger(__name__)
 
@@ -67,7 +67,7 @@ class TftpStartIn(BaseModel):
 @public_router.get("/health")
 def health() -> dict:
     """健康检查（免鉴权）。"""
-    return {"status": "ok", "app": "nadt-web", "version": __version__}
+    return {"status": "ok", "app": "nadi-web", "version": __version__}
 
 
 @public_router.post("/auth/login")
@@ -75,7 +75,7 @@ def login(body: LoginIn) -> dict:
     """用户名/口令换 JWT；口令未配置时端点整体关闭。"""
     if not login_enabled():
         raise HTTPException(status_code=403,
-                            detail="登录未配置：请设置 NADT_ADMIN_PASSWORD 环境变量")
+                            detail="登录未配置：请设置 NADI_ADMIN_PASSWORD 环境变量")
     if not authenticate(body.username, body.password):
         raise HTTPException(status_code=401, detail="用户名或口令错误")
     token = create_access_token(body.username or "admin")

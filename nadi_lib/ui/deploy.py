@@ -155,7 +155,7 @@ class DeployPage(ttk.Frame):
         if not deployed:
             messagebox.showinfo("提示", "还没有下发记录")
             return
-        lines = ["# NADT 开局完成清单",
+        lines = ["# NADI 开局完成清单",
                  f"# 生成时间: {datetime.datetime.now():%Y-%m-%d %H:%M:%S}",
                  f"# 已下发: {len(deployed)} 个文件", ""]
         for ts, fname, ip in deployed:

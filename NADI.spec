@@ -1,14 +1,14 @@
 # -*- mode: python ; coding: utf-8 -*-
-# NADT — Network Automation Deployment Tool
+# NADI — Network Automation Deployment Tool
 # 基于 DHCP option 66/67 的交换机批量自动化开局（onefile, 无控制台）
 
 a = Analysis(
-    ['nadt2.py'],
+    ['nadi.py'],
     pathex=[],
     binaries=[],
     datas=[('templates/access-switch.cfg', 'templates'),
-           ('assets/nadt.ico', 'assets'),
-           ('assets/nadt_logo.png', 'assets')],
+           ('assets/nadi.ico', 'assets'),
+           ('assets/nadi_logo.png', 'assets')],
     hiddenimports=['openpyxl'],
     hookspath=[],
     hooksconfig={},
@@ -25,8 +25,8 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name='NADT 2.0',
-    icon='assets/nadt.ico',
+    name='NADI 2.0',
+    icon='assets/nadi.ico',
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

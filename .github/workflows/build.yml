@@ -23,11 +23,11 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pyinstaller openpyxl
       - name: Build
-        run: python -m PyInstaller --clean --noconfirm NADT.spec
+        run: python -m PyInstaller --clean --noconfirm NADI.spec
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: NADT-exe
+          name: NADI-exe
           path: dist/*.exe
           if-no-files-found: error
       - name: Publish GitHub Release
@@ -40,5 +40,5 @@ jobs:
           if ($LASTEXITCODE -eq 0) {
             gh release upload $env:GITHUB_REF_NAME $exe.FullName --clobber
           } else {
-            gh release create $env:GITHUB_REF_NAME $exe.FullName --title "NADT $env:GITHUB_REF_NAME" --generate-notes
+            gh release create $env:GITHUB_REF_NAME $exe.FullName --title "NADI $env:GITHUB_REF_NAME" --generate-notes
           }

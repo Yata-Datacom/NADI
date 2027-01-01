@@ -47,7 +47,7 @@ def _protect_dpapi(text: str) -> str | None:
         blob_in, _buf = _make_blob(data)
         blob_out = _DataBlob()
         ok = crypt32.CryptProtectData(
-            ctypes.byref(blob_in), "NADT credential", None, None, None, 0x1,
+            ctypes.byref(blob_in), "NADI credential", None, None, None, 0x1,
             ctypes.byref(blob_out))
         if not ok:
             return None

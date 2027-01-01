@@ -1,9 +1,9 @@
-"""NADT Web API — FastAPI 单进程：REST API + 同进程静态控制台（学 Jalur web）。
+"""NADI Web API — FastAPI 单进程：REST API + 同进程静态控制台（学 Jalur web）。
 
   - REST API（/api/v1/*，JWT 鉴权，health/login 除外）
   - GET / 同进程挂载 web_frontend/（SPA 外壳），免反代、免 CORS
   - 自动文档 /docs、/redoc
-  - 数据目录 NADT_DATA_DIR（默认 ./data）：projects/*.nadt + output/
+  - 数据目录 NADI_DATA_DIR（默认 ./data）：projects/*.nadi + output/
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ from . import __version__
 from .api.v1.routes import public_router, router
 from .config import data_dir
 from .deps import get_current_user
-from .services.nadt_service import NadtService
+from .services.nadi_service import NadtService
 
 logging.basicConfig(
     level=logging.INFO,
@@ -34,18 +34,18 @@ FRONTEND_DIR = Path(__file__).resolve().parents[1] / "web_frontend"
 async def lifespan(app: FastAPI):
     """应用生命周期：初始化服务层；关闭时优雅停掉 TFTP。"""
     service = NadtService.get_instance()
-    service.initialize(os.environ.get("NADT_DATA_DIR", "") or data_dir())
+    service.initialize(os.environ.get("NADI_DATA_DIR", "") or data_dir())
     app.state.service = service
-    logger.info("NADT Web API 启动，数据目录: %s", service.data_dir)
+    logger.info("NADI Web API 启动，数据目录: %s", service.data_dir)
     yield
     service.shutdown()
-    logger.info("NADT Web API 已关闭")
+    logger.info("NADI Web API 已关闭")
 
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="NADT Web API",
-        description="NADT 交换机零接触部署 — Web 控制台后端",
+        title="NADI Web API",
+        description="NADI 交换机零接触部署 — Web 控制台后端",
         version=__version__,
         lifespan=lifespan,
     )

@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nadt"
+name = "nadi"
 version = "2.0.1"
 description = "Vendor-neutral network device zero-touch provisioning tool (DHCP option 66/67 + TFTP, Huawei/Cisco/generic presets)"
 readme = "README.md"
@@ -31,16 +31,16 @@ dev = ["pytest>=8", "ruff>=0.6", "openpyxl>=3.1"]
 web = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "PyJWT>=2.8", "httpx>=0.27"]
 
 [project.scripts]
-nadt = "nadt2_lib.ui.app:main"
-nadt2 = "nadt2_lib.ui.app:main"
+nadi = "nadi_lib.ui.app:main"
+nadi2 = "nadi_lib.ui.app:main"
 nadt1 = "nadt:main"
-nadtd = "nadt_web.cli:main"
+nadid = "nadi_web.cli:main"
 
 [tool.setuptools]
-py-modules = ["nadt", "nadt2"]
+py-modules = ["nadt", "nadi"]
 
 [tool.setuptools.packages.find]
-include = ["nadt2_lib*", "nadt_web*"]
+include = ["nadi_lib*", "nadi_web*"]
 
 [tool.setuptools.package-data]
 nadt = ["templates/*"]

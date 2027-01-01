@@ -1,6 +1,6 @@
-# NADT Web 控制台改造方案（前后端分离）
+# NADI Web 控制台改造方案（前后端分离）
 
-> **状态（v2.1.0 改造中）**：方案已定，server+web 在 `bot/nadt-web-console` 分支实施；
+> **状态（v2.1.0 改造中）**：方案已定，server+web 在 `bot/nadi-web-console` 分支实施；
 > 桌面端（Tkinter）与 v1 CLI 保持可用，web 为新增形态，不一次性替换。
 
 **参考架构**：Jalur v5.1.0（`docs/ARCHITECTURE_WEB.md`、`src/jalur_web/`）——
@@ -11,33 +11,33 @@ JWT 鉴权、密钥 ≥32 字节强制、Docker/nginx 部署、`API_PORT` 可配
 
 ## 1. 目标与约束
 
-把 NADT 从「Tkinter 桌面工具 + PyInstaller exe」扩展为**前后端分离的 server + web 控制台**：
+把 NADI 从「Tkinter 桌面工具 + PyInstaller exe」扩展为**前后端分离的 server + web 控制台**：
 
 - 后端：常驻 HTTP 服务（REST API），可远程访问、浏览器即用；
 - 前端：浏览器控制台，静态资源由后端进程同进程提供（免反代、免 CORS）；
-- **核心引擎保留为库**：`nadt2_lib/`（model/services/secrets）与 `nadt.py` 的
+- **核心引擎保留为库**：`nadi_lib/`（model/services/secrets）与 `nadt.py` 的
   渲染/TFTP/DHCP 函数不感知 web，桌面端继续直接调用；
 - 硬性约束：现有 pytest 全绿不回归；exe/CLI 交付形态保留；
 - 不连真实交换机即可测试（TestClient + `tmp_path` 数据目录）。
 
 ---
 
-## 2. NADT 现状分析
+## 2. NADI 现状分析
 
 ### 2.1 入口与分层
 
 ```
-nadt2.py                        # v2 薄壳 → nadt2_lib.ui.app:main()（Tkinter）
+nadi.py                        # v2 薄壳 → nadi_lib.ui.app:main()（Tkinter）
 nadt.py                         # v1 单体（4760 行）：渲染引擎 build_switch_config、
                                 #   TFTPServer（纯 stdlib RFC 1350）、dhcp_snippet、
                                 #   以及 v1 的 Tkinter GUI（main()）
-nadt2_lib/
-├── model.py                    # Project(.nadt 文件)、Settings、Credential、Template、recent
+nadi_lib/
+├── model.py                    # Project(.nadi 文件)、Settings、Credential、Template、recent
 ├── secrets.py                  # 凭据保护：Windows DPAPI，其他平台显式降级 base64 明文
 ├── services.py                 # Validator / Generator（plan→diff→write）、批量操作、Excel
 └── ui/                         # Tkinter：app / plan / deploy / project / dialogs / theme / widgets
 templates/access-switch.cfg     # {{var}} 占位模板（华为接入交换机预置）
-NADT.spec                       # PyInstaller onefile（Windows exe，无控制台）
+NADI.spec                       # PyInstaller onefile（Windows exe，无控制台）
 tests/                          # pytest，conftest 守卫仓库目录不被写
 ```
 
@@ -51,7 +51,7 @@ tests/                          # pytest，conftest 守卫仓库目录不被写
    （try/except，GUI 路径不可用时提示而非崩溃），这是后端复用的最小前置改动；
 3. **凭据是 write-only 红线**：`Credential.to_dict` 落盘即加密/base64 token，
    web API 必须沿用：GET 一律返回 `******`，POST 只进不出；
-4. **Project 是文件型状态**（`.nadt` JSON），server 端以数据目录为单一事实源，
+4. **Project 是文件型状态**（`.nadi` JSON），server 端以数据目录为单一事实源，
    内存只持缓存，写操作立即 `save()`；
 5. **Generator 已是 plan/write 两段式**：web 侧天然映射为
    `POST /plan`（预演、看 diff）→ `POST /generate`（确认写盘），无需新造概念。
@@ -64,32 +64,32 @@ tests/                          # pytest，conftest 守卫仓库目录不被写
 浏览器（web_frontend/，原生 JS SPA，无构建链）
    │  REST /api/v1/*
    ▼
-FastAPI 单进程（nadt_web/main.py，uvicorn，API_PORT 默认 8000）
+FastAPI 单进程（nadi_web/main.py，uvicorn，API_PORT 默认 8000）
    ├── api/v1/*        路由层（薄：校验 + 调服务层）
-   ├── services/       NadtService：项目库编排（唯一碰 .nadt 文件的地方）
-   ├── auth.py         JWT（NADT_SECRET_KEY 强制 ≥32 字节；NADT_ADMIN_USER/PASSWORD 登录）
-   ├── config.py       环境变量配置（API_PORT / NADT_HOST / NADT_DATA_DIR）
+   ├── services/       NadtService：项目库编排（唯一碰 .nadi 文件的地方）
+   ├── auth.py         JWT（NADI_SECRET_KEY 强制 ≥32 字节；NADI_ADMIN_USER/PASSWORD 登录）
+   ├── config.py       环境变量配置（API_PORT / NADI_HOST / NADI_DATA_DIR）
    └── static          同进程挂载 web_frontend/（GET / → SPA 外壳）
    ▼
-核心引擎（nadt2_lib/ + nadt.py 渲染/TFTP/DHCP —— 不感知 web）
+核心引擎（nadi_lib/ + nadt.py 渲染/TFTP/DHCP —— 不感知 web）
    ▼
-数据目录（NADT_DATA_DIR，默认 ./data：projects/*.nadt、output/、凭据保护沿用 secrets.py）
+数据目录（NADI_DATA_DIR，默认 ./data：projects/*.nadi、output/、凭据保护沿用 secrets.py）
 ```
 
-桌面端（`nadt2.py`）与 v1 CLI（`nadt.py main`）保持原样，与 web 服务并行。
+桌面端（`nadi.py`）与 v1 CLI（`nadt.py main`）保持原样，与 web 服务并行。
 
 ### 3.1 新仓库结构（本次新增）
 
 ```
-nadt_web/                      # server 端（新增）
+nadi_web/                      # server 端（新增）
 ├── __init__.py
 ├── main.py                    # FastAPI 应用 + lifespan + 静态挂载 + 全局异常
 ├── auth.py                    # JWT 签发/校验（密钥长度强制）
 ├── config.py                  # env 配置读取
-├── cli.py                     # python -m nadt_web 入口（uvicorn 启动）
+├── cli.py                     # python -m nadi_web 入口（uvicorn 启动）
 ├── api/v1/                    # health / auth / projects / validate / plan /
 │                              #   generate / outputs / dhcp / tftp 路由
-└── services/nadt_service.py   # 项目库单例：加载/缓存/保存、校验、生成、TFTP 控制
+└── services/nadi_service.py   # 项目库单例：加载/缓存/保存、校验、生成、TFTP 控制
 web_frontend/                  # 原生 JS SPA（新增）
 ├── index.html  css/style.css  js/app.js（login/projects/project-detail/generate/deploy 视图）
 tests/test_web_smoke.py        # TestClient 鉴权+核心 API 全流程
@@ -113,7 +113,7 @@ requirements-web.txt  Dockerfile  docker-compose.yml  nginx.conf  .env.example
 | GET `/api/v1/projects/{id}` | 项目详情（设备/模板/变量/设置；凭据脱敏 `******`） |
 | PUT `/api/v1/projects/{id}` | 更新项目（凭据只写：值缺省或 `******` 时保留旧值） |
 | DELETE `/api/v1/projects/{id}` | 删除项目 |
-| POST `/api/v1/projects/{id}/save` | 显式落盘 `.nadt`（每次写操作已自动保存，此端点供外部工具用） |
+| POST `/api/v1/projects/{id}/save` | 显式落盘 `.nadi`（每次写操作已自动保存，此端点供外部工具用） |
 | POST `/api/v1/projects/{id}/validate` | 校验，返回 Issue 列表 |
 | POST `/api/v1/projects/{id}/plan` | 生成预演（不落盘）：文件清单 + diff 统计 + 错误 |
 | POST `/api/v1/projects/{id}/generate` | 确认写盘，返回 written/errors/manifest |
@@ -124,11 +124,11 @@ requirements-web.txt  Dockerfile  docker-compose.yml  nginx.conf  .env.example
 
 **安全红线**（学 Jalur/netinspectd）：
 
-1. `NADT_SECRET_KEY` 必须 ≥32 字节，缺失/过短拒绝启动签发（HS256，RFC 7518 §3.2）；
-2. 登录口令 `NADT_ADMIN_PASSWORD` 只从环境变量读，不落盘、不进日志；
+1. `NADI_SECRET_KEY` 必须 ≥32 字节，缺失/过短拒绝启动签发（HS256，RFC 7518 §3.2）；
+2. 登录口令 `NADI_ADMIN_PASSWORD` 只从环境变量读，不落盘、不进日志；
    未配置时 login 端点整体关闭（403）；
 3. 凭据 write-only：GET 返回 `******`；
-4. 默认绑定 `127.0.0.1`（`NADT_HOST`），docker 编排层显式注入 `0.0.0.0`；
+4. 默认绑定 `127.0.0.1`（`NADI_HOST`），docker 编排层显式注入 `0.0.0.0`；
 5. TFTP 根目录限制在数据目录内，拒绝路径穿越。
 
 ---
@@ -147,12 +147,12 @@ requirements-web.txt  Dockerfile  docker-compose.yml  nginx.conf  .env.example
 
 ## 6. exe / CLI 交付形态去留建议
 
-- **保留**：`NADT.spec`（Windows onefile exe）与 `nadt2.py` 桌面入口不动 ——
+- **保留**：`NADI.spec`（Windows onefile exe）与 `nadi.py` 桌面入口不动 ——
   离线单机场景（工程师笔记本 + DPAPI 凭据保护）仍是主力交付；
-- **新增**：`pip install nadt[web]` 或 docker 部署 server，适合团队共享方案库、
+- **新增**：`pip install nadi[web]` 或 docker 部署 server，适合团队共享方案库、
   远程开局；
 - **不建议**：把 exe 改造成 web server（PyInstaller + uvicorn 打包体积与信号处理
-  成本高于收益）；exe 用户如需 web，装 Python 跑 `python -m nadt_web` 即可；
+  成本高于收益）；exe 用户如需 web，装 Python 跑 `python -m nadi_web` 即可；
 - v1 `nadt.py` 的 GUI `main()` 保留但不再演进（tkinter import 改可选后，
   无 GUI 环境 import 不再崩溃，为 server 复用铺路）。
 
@@ -165,7 +165,7 @@ requirements-web.txt  Dockerfile  docker-compose.yml  nginx.conf  .env.example
 | 0 | 基线：现有 pytest 全绿 | 已验证 |
 | 1 | 方案文档（本文档）入 docs/ | 本提交 |
 | 2 | `nadt.py` tkinter import 可选化（最小改动） | 本分支 |
-| 3 | 后端：`nadt_web/`（FastAPI + JWT + 服务层 + 路由）+ 同进程静态挂载 | 本分支 |
+| 3 | 后端：`nadi_web/`（FastAPI + JWT + 服务层 + 路由）+ 同进程静态挂载 | 本分支 |
 | 4 | 前端：`web_frontend/` 五视图控制台 | 本分支 |
 | 5 | 部署：Dockerfile / docker-compose / nginx / `.env.example`；`API_PORT` 可配置 | 本分支 |
 | 6 | 测试：`tests/test_web_smoke.py`；既有测试不回归；真启动冒烟 ≥2 轮 | 本分支 |
@@ -181,11 +181,11 @@ requirements-web.txt  Dockerfile  docker-compose.yml  nginx.conf  .env.example
 - web 冒烟：`tests/test_web_smoke.py` —— health 免鉴权、login 签发 JWT、
   核心 API 带/不带 token、凭据脱敏回归、401/403 边界；
 - 新增 server/API 功能必须同提交补测试；
-- 手工验证：`python -m nadt_web` 真启动 + curl 走查 health/login/plan/generate/关闭。
+- 手工验证：`python -m nadi_web` 真启动 + curl 走查 health/login/plan/generate/关闭。
 
 ## 9. 风险
 
-1. **桌面与 web 并行期的写冲突**：同一 `.nadt` 文件被两边同时编辑 —— 服务层
+1. **桌面与 web 并行期的写冲突**：同一 `.nadi` 文件被两边同时编辑 —— 服务层
    对每项目加锁、写前 reload mtime 校验（阶段内先做单写入口约束：web 写时
    桌面勿开同一项目）；
 2. **凭据降级**：非 Windows 上 DPAPI 不可用，`secrets.py` 降级 base64 明文 ——

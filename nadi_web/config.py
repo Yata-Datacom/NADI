@@ -1,4 +1,4 @@
-"""环境配置：API_PORT / NADT_HOST / NADT_DATA_DIR（全部惰性读取，便于测试注入）。"""
+"""环境配置：API_PORT / NADI_HOST / NADI_DATA_DIR（全部惰性读取，便于测试注入）。"""
 from __future__ import annotations
 
 import os
@@ -18,9 +18,9 @@ def api_port() -> int:
 
 def api_host() -> str:
     """默认只绑回环（学 netinspectd 安全红线）；docker 编排层显式注入 0.0.0.0。"""
-    return os.environ.get("NADT_HOST", "127.0.0.1").strip() or "127.0.0.1"
+    return os.environ.get("NADI_HOST", "127.0.0.1").strip() or "127.0.0.1"
 
 
 def data_dir() -> str:
-    """项目/输出数据目录：NADT_DATA_DIR 环境变量，默认 ./data。"""
-    return os.environ.get("NADT_DATA_DIR", "").strip() or "./data"
+    """项目/输出数据目录：NADI_DATA_DIR 环境变量，默认 ./data。"""
+    return os.environ.get("NADI_DATA_DIR", "").strip() or "./data"

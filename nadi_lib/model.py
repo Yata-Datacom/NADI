@@ -1,4 +1,4 @@
-"""NADT 2.0 项目模型：一个 .nadt 文件 = 设备 + 模板 + 映射 + 凭据 + 生成设置。"""
+"""NADI 2.0 项目模型：一个 .nadi 文件 = 设备 + 模板 + 映射 + 凭据 + 生成设置。"""
 
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ from datetime import datetime
 import nadt
 from . import __version__, secrets
 
-FORMAT = "nadt-project"
+FORMAT = "nadi-project"
 FORMAT_VERSION = 2
-PROJECT_EXT = ".nadt"
+PROJECT_EXT = ".nadi"
 
 TEMPLATE_VAR_ALIASES = {
     "sysname": "hostname",
@@ -42,7 +42,7 @@ def now_str() -> str:
 def config_dir() -> str:
     base = os.environ.get("APPDATA") or os.environ.get("XDG_CONFIG_HOME") \
         or os.path.join(os.path.expanduser("~"), ".config")
-    return os.path.join(base, "NADT2")
+    return os.path.join(base, "NADI2")
 
 
 def recent_path() -> str:
@@ -388,9 +388,9 @@ class Project:
     @classmethod
     def from_dict(cls, data: dict) -> "Project":
         if data.get("format") != FORMAT:
-            raise ValueError("不是 NADT 项目文件")
+            raise ValueError("不是 NADI 项目文件")
         if int(data.get("format_version", 0)) > FORMAT_VERSION:
-            raise ValueError("项目文件由更高版本 NADT 创建，无法打开")
+            raise ValueError("项目文件由更高版本 NADI 创建，无法打开")
         p = cls(name=str(data.get("name") or "未命名方案"),
                 created=str(data.get("created") or now_str()),
                 modified=str(data.get("modified") or now_str()))
@@ -423,7 +423,7 @@ class Project:
             except OSError:
                 pass
         payload = self.to_dict()
-        fd, tmp = tempfile.mkstemp(prefix=".nadt-", suffix=".tmp",
+        fd, tmp = tempfile.mkstemp(prefix=".nadi-", suffix=".tmp",
                                    dir=os.path.dirname(path))
         try:
             with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
@@ -452,7 +452,7 @@ class Project:
         return p
 
     def autosave_path(self) -> str:
-        return (self.path or os.path.join(config_dir(), "untitled.nadt")) + ".autosave"
+        return (self.path or os.path.join(config_dir(), "untitled.nadi")) + ".autosave"
 
     def write_autosave(self):
         try:

@@ -1,9 +1,9 @@
-# NADT 2.0 使用指南
+# NADI 2.0 使用指南
 
-> 适用于 **NADT 2.0.1**。界面为中文，本文按界面上的实际按钮/菜单名说明。
+> 适用于 **NADI 2.0.1**。界面为中文，本文按界面上的实际按钮/菜单名说明。
 > 截图中的 IP、ESN、口令均为示例，不是真实数据。
 
-> **隐私提醒：** 不要把真实的 `.nadt` 项目文件、设备清单、截图或凭据提交到公开仓库。
+> **隐私提醒：** 不要把真实的 `.nadi` 项目文件、设备清单、截图或凭据提交到公开仓库。
 > 本文截图全部使用合成的演示数据。
 
 - [English user guide](USER_GUIDE.md)
@@ -11,15 +11,15 @@
 
 ---
 
-## 1. NADT 是做什么的
+## 1. NADI 是做什么的
 
-NADT 把「一张设备表 + 一段配置模板」变成每台交换机自己的 `.cfg`，再配合 DHCP + TFTP 完成零接触开局：
+NADI 把「一张设备表 + 一段配置模板」变成每台交换机自己的 `.cfg`，再配合 DHCP + TFTP 完成零接触开局：
 
 1. 交换机上电，从 DHCP 获取地址；
-2. DHCP option 66/67 指向 NADT 的 TFTP 服务器；
+2. DHCP option 66/67 指向 NADI 的 TFTP 服务器；
 3. 交换机下载**自己的**配置（由 `{{占位符}}` 渲染）并应用。
 
-NADT 2.0 在原有能力上增加了：项目文件、单屏方案工作台、校验、写盘前逐文件 Diff、批量编辑、
+NADI 2.0 在原有能力上增加了：项目文件、单屏方案工作台、校验、写盘前逐文件 Diff、批量编辑、
 Windows DPAPI 凭据保护。
 
 ---
@@ -28,7 +28,7 @@ Windows DPAPI 凭据保护。
 
 ### 方式 A：Windows exe
 
-从 [Releases](https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool/releases/latest) 下载 `NADT 2.0.exe`，放到可写目录，双击运行。无需安装 Python。
+从 [Releases](https://github.com/Yata-Datacom/NADI/releases/latest) 下载 `NADI 2.0.exe`，放到可写目录，双击运行。无需安装 Python。
 
 > exe 未签名，Windows SmartScreen 可能提示，请确认来源后继续。
 
@@ -37,17 +37,17 @@ Windows DPAPI 凭据保护。
 要求：**Python 3.10+**，推荐 Windows。
 
 ```bash
-git clone https://github.com/Yata-Datacom/NADT-Network-Automation-Deployment-Tool.git
-cd NADT-Network-Automation-Deployment-Tool
+git clone https://github.com/Yata-Datacom/NADI.git
+cd NADI
 python -m pip install -e ".[excel]"
-python nadt2.py
+python nadi.py
 ```
 
 安装后可用命令：
 
 | 命令 | 启动 |
 | :-- | :-- |
-| `nadt2` / `nadt` | NADT 2.0 新界面 |
+| `nadi` / `nadi2` | NADI 2.0 新界面 |
 | `nadt1` / `python nadt.py` | 1.x 旧界面（兼容） |
 
 `openpyxl` 是可选依赖，只有 Excel 导入/导出需要。
@@ -56,19 +56,19 @@ python nadt2.py
 
 ## 3. 第一个项目
 
-1. 启动 NADT 2.0。
+1. 启动 NADI 2.0。
 2. 点顶部 **新建**，或按 `Ctrl+N`。
 3. 输入项目名称。
-4. 点 **保存** 或按 `Ctrl+S`，选择 `.nadt` 文件位置。
+4. 点 **保存** 或按 `Ctrl+S`，选择 `.nadi` 文件位置。
 
-一个 `.nadt` 就是完整方案：设备、模板、类型映射、项目变量、凭据、生成设置都在里面，JSON 可读。
+一个 `.nadi` 就是完整方案：设备、模板、类型映射、项目变量、凭据、生成设置都在里面，JSON 可读。
 
 - 保存是原子的，并自动保留 `.bak`；
 - 会周期性写 `.autosave` 恢复副本；
 - **项目 → 最近打开** 可快速回到最近项目；
 - 打开项目时如果发现更新的 autosave，会询问是否恢复。
 
-![方案工作台](../assets/nadt2-plan.png)
+![方案工作台](../assets/nadi-plan.png)
 
 ---
 
@@ -143,7 +143,7 @@ DHCP / U 盘包也会使用它。
 
 ### 4.4 校验
 
-按 `F6` 或点 **校验 F6**。NADT 会检查：
+按 `F6` 或点 **校验 F6**。NADI 会检查：
 
 - 主机名重复、ESN 重复；
 - 模板占位符没有值；
@@ -166,7 +166,7 @@ DHCP / U 盘包也会使用它。
 
 只有点 **写入 N 个文件** 才会真正写盘。未变化的文件不会重写；结果保留在 **变更 / Diff** 页。
 
-![生成预检](../assets/nadt2-preflight.png)
+![生成预检](../assets/nadi-preflight.png)
 
 ### 4.6 输出设置
 
@@ -175,7 +175,7 @@ DHCP / U 盘包也会使用它。
 | 文件名 | 文件名规则：主机名、ESN、模板变量等 |
 | 后缀 | 默认 `cfg` |
 | 换行 | CRLF（Windows，默认）或 LF |
-| 输出目录 | 相对路径按 `.nadt` 所在目录解析 |
+| 输出目录 | 相对路径按 `.nadi` 所在目录解析 |
 | 范围 | 仅当前模板类型，或全部设备 |
 | 模板子目录 | 输出到以模板名命名的子目录 |
 | 时间戳归档 | 输出到时间戳子目录，保留历史 |
@@ -187,12 +187,12 @@ DHCP / U 盘包也会使用它。
 
 打开 **项目**（`Ctrl+3`）。
 
-![项目设置](../assets/nadt2-project.png)
+![项目设置](../assets/nadi-project.png)
 
 ### 5.1 基本信息
 
 - 修改项目名称后点 **应用**；
-- **保存项目** 写入 `.nadt`；
+- **保存项目** 写入 `.nadi`；
 - **另存为…** 保存副本。
 
 ### 5.2 模板库
@@ -255,7 +255,7 @@ DHCP / U 盘包也会使用它。
 4. 按需填写 SYSTEM-SOFTWARE / pattern；
 5. 点生成。
 
-NADT 会写 `usb_config.ini`，并把 `.cfg` 复制到 U 盘目录。
+NADI 会写 `usb_config.ini`，并把 `.cfg` 复制到 U 盘目录。
 
 ---
 
@@ -265,7 +265,7 @@ NADT 会写 `usb_config.ini`，并把 `.cfg` 复制到 U 盘目录。
 
 1. 设备工具栏 **导入 ▾ → 导入旧 xlsm 工作簿…**，或菜单 **项目 → 导入旧 xlsm 工作簿…**；
 2. 选择工作簿；
-3. NADT 识别模板 sheet（sheet 名=类型，A1 标题或 A 列含 `{{占位符}}`），导入模板、设备、参数和
+3. NADI 识别模板 sheet（sheet 名=类型，A1 标题或 A 列含 `{{占位符}}`），导入模板、设备、参数和
    `lswnet` ESN 映射；
 4. 先 **校验 F6**，再生成。
 
@@ -302,7 +302,7 @@ NADT 会写 `usb_config.ini`，并把 `.cfg` 复制到 U 盘目录。
 | 换机器后凭据为空 | DPAPI 绑定用户/机器，重新输入凭据 |
 | 提示 `模板缺少变量` | 在设备、项目变量或凭据中补上；点「刷新参数列」 |
 | 没有生成任何设备 | 检查「范围」和模板类型映射 |
-| 输出路径不对 | 相对路径按 `.nadt` 所在目录解析，必要时用绝对路径 |
+| 输出路径不对 | 相对路径按 `.nadi` 所在目录解析，必要时用绝对路径 |
 | Excel 导入失败 | 安装 `openpyxl`：`pip install -e ".[excel]"` |
 | 窗口太挤 | 最小窗口 1160×740；最大化可显示更多表格列 |
 
@@ -312,13 +312,13 @@ NADT 会写 `usb_config.ini`，并把 `.cfg` 复制到 U 盘目录。
 
 | 文件 | 用途 |
 | :-- | :-- |
-| `*.nadt` | 项目文件（JSON） |
-| `*.nadt.bak` | 保存前的上一版 |
-| `*.nadt.autosave` | 周期性恢复副本 |
+| `*.nadi` | 项目文件（JSON） |
+| `*.nadi.bak` | 保存前的上一版 |
+| `*.nadi.autosave` | 周期性恢复副本 |
 | 输出目录 | 生成的 `.cfg`、`lswnet.cfg`、清单 |
-| `%APPDATA%\NADT2` | 最近项目 / 应用配置 |
+| `%APPDATA%\NADI2` | 最近项目 / 应用配置 |
 
-- `.nadt` 里的设备名、IP、备注、模板文本是明文 JSON，请按敏感文件管理；
+- `.nadi` 里的设备名、IP、备注、模板文本是明文 JSON，请按敏感文件管理；
 - 凭据由 DPAPI 保护，设计上不跨 Windows 用户/机器；
 - 生产前请先在实验环境验证生成的配置；
 - 当前为**预览版**，详见 README 的预览警告。
@@ -327,7 +327,7 @@ NADT 会写 `usb_config.ini`，并把 `.cfg` 复制到 U 盘目录。
 
 ## 11. 模板语言参考
 
-NADT 使用一套刻意保持简单的、按行处理的模板语言。输出就是纯文本；NADT 不解析华为/思科 CLI 语法。
+NADI 使用一套刻意保持简单的、按行处理的模板语言。输出就是纯文本；NADI 不解析华为/思科 CLI 语法。
 
 ### 11.1 变量
 
@@ -338,7 +338,7 @@ ip address {{mgmt_ip}} {{mask}}
 
 - `{{变量}}` 会被替换为最终值。
 - 变量名区分大小写；模板和表格里的写法要一致。
-- 渲染后只要还残留任何 `{{...}}`，生成就会停止并报 `模板缺少变量: …`。NADT 不会把字面占位符写到交换机。
+- 渲染后只要还残留任何 `{{...}}`，生成就会停止并报 `模板缺少变量: …`。NADI 不会把字面占位符写到交换机。
 - 变量可以来自：设备标准字段、设备扩展字段、项目变量、项目凭据。优先级见第 12 节。
 
 ### 11.2 条件块
@@ -503,7 +503,7 @@ return
 
 1. 在 **方案** 页选择 `access-demo.cfg`。
 2. **范围** 选 **仅当前模板类型**。
-3. **输出目录** 填 `C:\NADT-Demo\output`。
+3. **输出目录** 填 `C:\NADI-Demo\output`。
 4. 按 `F6`，把错误清零。
 5. 按 `F5`，检查 `SW-DEMO-01.cfg` 的 Diff。
 6. 点 **写入 N 个文件**。
@@ -512,7 +512,7 @@ return
 预期文件：
 
 ```text
-C:\NADT-Demo\output\access-demo\
+C:\NADI-Demo\output\access-demo\
   SW-DEMO-01.cfg
   SW-DEMO-02.cfg
   SW-DEMO-03.cfg
@@ -555,7 +555,7 @@ C:\NADT-Demo\output\access-demo\
 | `不变` | 文件存在且内容相同 | 否 |
 | `错误` | 该设备渲染/文件名失败 | 否 |
 
-`.nadt` 里记录上次生成的 manifest；Diff 本身按磁盘上的实际文件计算，不只看 manifest。
+`.nadi` 里记录上次生成的 manifest；Diff 本身按磁盘上的实际文件计算，不只看 manifest。
 
 ### 14.4 单文件模式
 
@@ -614,7 +614,7 @@ C:\NADT-Demo\output\access-demo\
 
 ### 16.2 交付前备份清单
 
-- 保存 `.nadt`；
+- 保存 `.nadi`；
 - 复制生成输出目录（含 `lswnet.cfg`）；
 - 如团队仍用 Excel，导出 xlsm 兼容工作簿；
 - 记录版本（`v2.0.1`）和本次生成目录；
@@ -622,7 +622,7 @@ C:\NADT-Demo\output\access-demo\
 
 ### 16.3 换机器
 
-1. 复制 `.nadt` 和输出目录。
+1. 复制 `.nadi` 和输出目录。
 2. 打开项目；DPAPI 不跨用户/机器，重新输入凭据。
 3. 检查 **项目 → 设置**，目录变了就调整输出路径。
 4. 生成前先 `F6` 和预览。
@@ -633,15 +633,15 @@ C:\NADT-Demo\output\access-demo\
 
 **必须装 Python 吗？** 用 exe 不需要；源码运行和 Excel 支持需要。
 
-**1.x 界面在哪？** `python nadt.py` 或 `nadt1`；默认 `nadt`/`nadt2` 是 2.0。
+**1.x 界面在哪？** `python nadt.py` 或 `nadt1`；默认 `nadi`/`nadi2` 是 2.0。
 
-**模板文本怎么没了？** 点 **保存模板**、`Ctrl+S` 或生成时会保存；切换模板时如果有未保存修改，NADT 会询问。
+**模板文本怎么没了？** 点 **保存模板**、`Ctrl+S` 或生成时会保存；切换模板时如果有未保存修改，NADI 会询问。
 
 **为什么没生成文件？** 检查范围、类型映射、模板和校验；`不变` 的文件本来就不会重写。
 
 **为什么 Diff 里密码是点？** 凭据打码开着；只在可信屏幕点 **显示敏感值**。
 
-**`.nadt` 能放 Git 吗？** 可以，但它是可读 JSON；凭据有 DPAPI，设备名/IP/备注没有。请用私有仓库或不入库。
+**`.nadi` 能放 Git 吗？** 可以，但它是可读 JSON；凭据有 DPAPI，设备名/IP/备注没有。请用私有仓库或不入库。
 
 **一个项目能有多个模板吗？** 能。模板库添加模板，设默认，按类型范围生成；`type` 为空的设备会包含在当前类型范围里。
 
@@ -662,7 +662,7 @@ DEMO-ESN-0003,SW-DEMO-03,SW,198.51.100.11,20,120,255.255.255.0,198.51.100.254,�
 
 | 术语 | 含义 |
 | :-- | :-- |
-| `.nadt` | 项目文件：设备、模板、设置、凭据 |
+| `.nadi` | 项目文件：设备、模板、设置、凭据 |
 | 方案 | 数据/模板/生成主工作区 |
 | 范围 | 目标设备：全部，或仅当前模板类型 |
 | 预检 | 写盘前的生成计划 + 逐文件 Diff |

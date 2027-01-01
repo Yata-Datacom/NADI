@@ -6,6 +6,23 @@
 > 当前为**预览版（PREVIEW）**：功能可用但仍在打磨，少数场景未覆盖；
 > `x.y.z` 里 y 的每次提升代表一轮功能扩展。
 
+## [Unreleased]
+
+**项目全量改名 NADT → NADI**（owner 授权，含代码标识符；不保留旧名兼容层）。
+
+### Changed
+
+- 仓库与产品名 NADT → NADI；`nadt2.py` → `nadi.py`、`nadt2_lib/` → `nadi_lib/`、
+  `nadt_web/` → `nadi_web/`、`NADT.spec` → `NADI.spec`、`tests/test_nadt2_model.py` → `tests/test_nadi_model.py`；
+  `assets/nadt*` 图片与图标 → `assets/nadi*`
+- 项目文件扩展名 `.nadt` → `.nadi`（含 `.nadi.bak` / `.nadi.autosave` 伴生文件）；
+  项目文件格式标识 `nadt-project` → `nadi-project`；**旧 `.nadt` 项目文件不兼容**
+- 控制台入口：`nadt`/`nadt2` → `nadi`/`nadi2`，`nadtd` → `nadid`；`nadt1`（1.x 旧版）不变
+- Web 环境变量 `NADT_*` → `NADI_*`（`NADI_SECRET_KEY` / `NADI_ADMIN_USER` / `NADI_ADMIN_PASSWORD` /
+  `NADI_HOST` / `NADI_DATA_DIR`）；**已部署实例需同步改名**
+- 1.x 单文件旧版模块 `nadt.py` 保留原名（核心引擎，被 `nadi_lib` 以 `import nadt` 复用），
+  其文档字符串、窗口标题与资产引用同步为 NADI
+
 ## [2.0.1] - 2026-10-19
 
 **视觉与按键布局刷新**，不改变项目文件/生成逻辑。

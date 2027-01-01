@@ -1,5 +1,5 @@
 """
-NADT — Network Automation Deployment Tool / 网络自动化交付工具
+NADI — Network Automation Deployment Tool / 网络自动化交付工具
 ===============================================================
 基于 DHCP option 66/67 的华为交换机批量自动化开局工具。
 
@@ -285,7 +285,7 @@ def render_template(template_text: str, vars_map: dict) -> str:
 def build_switch_config(template_text: str, dev: dict, extra_vars: dict | None = None) -> str:
     """渲染单台交换机配置。变量 = 标准字段 + 派生值 + 项目变量 + 扩展字段(_extras)。
 
-    extra_vars：项目级变量/凭据（NADT 2.0 项目文件），在标准字段之后、设备扩展字段之前合并，
+    extra_vars：项目级变量/凭据（NADI 2.0 项目文件），在标准字段之后、设备扩展字段之前合并，
     因此单台设备仍可用自己的扩展字段覆盖项目默认值。
     """
     d = derive_defaults(dev)
@@ -684,13 +684,13 @@ def parse_sheet_rows(rows: list, sheet_name: str, warnings: list):
             continue
         tpl_lines.append(s)
     tpl_text = "\n".join(tpl_lines)
-    # 识别 ESN 映射表 sheet（如 lswnet：每行都是 esn=...;cfgfile=...;）——NADT 会自动生成，跳过
+    # 识别 ESN 映射表 sheet（如 lswnet：每行都是 esn=...;cfgfile=...;）——NADI 会自动生成，跳过
     tpl_effective = [x for x in tpl_text.splitlines() if x.strip()]
     # ⚠️ 必须先判非空：all([]) 恒为 True，空模板会被误判成「映射表」而丢掉「A 列无模板文本」提示
     if tpl_effective and all("esn=" in l and ("cfgfile=" in l or "netfile=" in l)
                              for l in tpl_effective):
         warnings.append(f"{sheet_name}: 检测为 ESN 映射表（{tpl_text.splitlines()[0][:60]}…），"
-                        f"NADT 会按设备清单自动生成映射表，已跳过此 sheet")
+                        f"NADI 会按设备清单自动生成映射表，已跳过此 sheet")
         return {}, []
     # 参数名（第 1 行 C 列起，去花括号；重复警告并保留第一个）
     hdr = rows[0]
@@ -1565,10 +1565,10 @@ def setup_app_style(root: tk.Tk) -> None:
 # 主 GUI / Main GUI
 # ═══════════════════════════════════════════════════════════════
 
-class NADTGUI:
+class NADIGUI:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title("NADT — Network Automation Deployment Tool")
+        self.root.title("NADI — Network Automation Deployment Tool")
         # 按屏幕大小取合适窗口并居中（小屏不超出可用区域）
         sw, sh = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
         w, h = min(1220, sw - 80), min(820, sh - 100)
@@ -1576,7 +1576,7 @@ class NADTGUI:
         self.root.minsize(1020, 720)
         setup_app_style(root)
         try:
-            icon = os.path.join(ASSET_DIR, "nadt.ico")
+            icon = os.path.join(ASSET_DIR, "nadi.ico")
             if os.path.isfile(icon):
                 self.root.iconbitmap(default=icon)
         except tk.TclError:
@@ -1688,7 +1688,7 @@ class NADTGUI:
         logo = tk.Canvas(brand, width=40, height=40, bg=UI_NAVY,
                          highlightthickness=0, bd=0)
         logo.pack(side=tk.LEFT, padx=(0, 11))
-        # 圆角深蓝底 + 网络节点标识（与 assets/nadt_logo.png 同构，免图片依赖）
+        # 圆角深蓝底 + 网络节点标识（与 assets/nadi_logo.png 同构，免图片依赖）
         logo.create_polygon(8, 1, 32, 1, 39, 8, 39, 32, 32, 39, 8, 39, 1, 32, 1, 8,
                             smooth=True, splinesteps=18, fill="#1d4ed8", outline="")
         cx, cy = 20, 20
@@ -1700,7 +1700,7 @@ class NADTGUI:
 
         titles = tk.Frame(brand, bg=UI_NAVY)
         titles.pack(side=tk.LEFT)
-        tk.Label(titles, text="NADT", bg=UI_NAVY, fg=UI_NAVY_FG,
+        tk.Label(titles, text="NADI", bg=UI_NAVY, fg=UI_NAVY_FG,
                  font=("Microsoft YaHei UI", 15, "bold")).pack(anchor=tk.W)
         tk.Label(titles, text="Network Automation Deployment Tool  ·  网络自动化交付",
                  bg=UI_NAVY, fg="#94a3b8",
@@ -3657,7 +3657,7 @@ class NADTGUI:
         path = filedialog.asksaveasfilename(
             title="生成 Excel 模板",
             defaultextension=".xlsx",
-            initialfile="NADT设备模板.xlsx",
+            initialfile="NADI设备模板.xlsx",
             filetypes=[("Excel 模板", "*.xlsx")])
         if not path:
             return
@@ -3712,7 +3712,7 @@ class NADTGUI:
             ws2 = wb.create_sheet("操作方式")
             ws2.column_dimensions["A"].width = 105
             guide = [
-                "NADT Excel 模板 · 使用说明",
+                "NADI Excel 模板 · 使用说明",
                 "────────────────────────────────────────────────",
                 "",
                 "一、模板结构（每个 sheet = 一个模板，本文件 sheet1 是示例）",
@@ -3724,7 +3724,7 @@ class NADTGUI:
                 "二、操作步骤",
                 "  1. 复制「示例模板」sheet，重命名为你的模板名（如：核心交换机）",
                 "  2. 修改 A 列配置文本、第 1 行参数名、每行设备参数（可以加任意多列参数）",
-                "  3. 在 NADT ① 设备清单页点「导入 Excel 模板」，选择本文件",
+                "  3. 在 NADI ① 设备清单页点「导入 Excel 模板」，选择本文件",
                 "  4. 确认预览 → 模板进②模板库（类型=sheet名自动映射），设备进①清单",
                 "  5. 在③ 生成脚本页点「生成脚本」→ 每台交换机生成一个 .cfg",
                 "",
@@ -3748,7 +3748,7 @@ class NADTGUI:
                 "",
                 "五、注意事项",
                 "  · 参数名要唯一，重复列会被忽略并警告",
-                "  · 映射表类 sheet（每行 esn=...;cfgfile=...;）会被自动跳过，NADT 会自己生成映射表",
+                "  · 映射表类 sheet（每行 esn=...;cfgfile=...;）会被自动跳过，NADI 会自己生成映射表",
                 "  · 同一台设备不要出现在多个 sheet（同名会互相覆盖），导入后会提示重复",
                 "  · 导入后建议点「校验 Validate」检查重复/格式问题",
                 "  · 本文件不含宏，就是普通 Excel，哪里都能编辑",
@@ -4461,7 +4461,7 @@ class NADTGUI:
             messagebox.showinfo("提示", "暂无已开局记录\n（TFTP 成功下发过配置文件才会记录）")
             return
         lines = [
-            "# NADT 开局完成清单",
+            "# NADI 开局完成清单",
             f"# 生成时间: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             f"# 已开局: {len(deployed)} 台",
             "",
@@ -4711,7 +4711,7 @@ class NADTGUI:
     @staticmethod
     def _guide_static() -> str:
         return """============================================================
-NADT 自动化开局流程（Zero-Touch Provisioning）
+NADI 自动化开局流程（Zero-Touch Provisioning）
 ============================================================
 【推荐: ◎ 方案 Workspace】（日常单模板/单项目，最快）
 1. 顶部「模板」选择；旧 xlsm 点「导入旧工作簿」自动载入模板+设备
@@ -4757,9 +4757,9 @@ NADT 自动化开局流程（Zero-Touch Provisioning）
 def main():
     if tk is None:
         raise SystemExit("tkinter 不可用：无法启动 v1 GUI；"
-                         "web 服务请用 python -m nadt_web")
+                         "web 服务请用 python -m nadi_web")
     root = tk.Tk()
-    NADTGUI(root)
+    NADIGUI(root)
     root.mainloop()
 
 

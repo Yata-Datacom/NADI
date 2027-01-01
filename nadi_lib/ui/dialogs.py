@@ -1,4 +1,4 @@
-"""NADT 2.0 对话框：生成预检、Diff 查看、列映射、批量操作、预览。"""
+"""NADI 2.0 对话框：生成预检、Diff 查看、列映射、批量操作、预览。"""
 
 from __future__ import annotations
 
