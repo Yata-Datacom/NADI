@@ -1,7 +1,5 @@
-"""NADI_FRONTEND_DIR 覆盖：前端可指向独立静态目录（默认仍为仓库内 web_frontend/）。
-
-背景：本地实验前端 frontend_local/ 与现有 web_frontend/ 并存，
-通过环境变量选择挂载哪一个；默认行为必须不变（既有测试零回归）。
+"""前端目录选择：默认 frontend_local/（Deck），NADI_FRONTEND_DIR 可覆盖，
+frontend_local/ 缺失时回退 web_frontend/（保留作回退，不删代码）。
 """
 from __future__ import annotations
 
@@ -15,11 +13,23 @@ if str(REPO_ROOT) not in sys.path:
 import secrets as _secrets
 
 
-def test_frontend_dir_default_is_web_frontend(monkeypatch):
+def test_frontend_dir_default_is_deck(monkeypatch):
     monkeypatch.delenv("NADI_FRONTEND_DIR", raising=False)
     from nadi_web.main import frontend_dir
-    assert frontend_dir().name == "web_frontend"
+    assert frontend_dir().name == "frontend_local"
     assert (frontend_dir() / "index.html").is_file()
+
+
+def test_frontend_dir_falls_back_to_web_frontend(tmp_path, monkeypatch):
+    """frontend_local/ 缺失时回退 web_frontend/（回退目录保留）。"""
+    monkeypatch.delenv("NADI_FRONTEND_DIR", raising=False)
+    from nadi_web import main
+    fake_repo = tmp_path / "repo"
+    (fake_repo / "nadi_web").mkdir(parents=True)
+    (fake_repo / "web_frontend").mkdir()
+    (fake_repo / "web_frontend" / "index.html").write_text("<html>old</html>")
+    monkeypatch.setattr(main, "__file__", str(fake_repo / "nadi_web" / "main.py"))
+    assert main.frontend_dir().name == "web_frontend"
 
 
 def test_frontend_dir_override_serves_custom_index(tmp_path, monkeypatch):

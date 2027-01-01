@@ -90,8 +90,8 @@ nadi_web/                      # server 端（新增）
 ├── api/v1/                    # health / auth / projects / validate / plan /
 │                              #   generate / outputs / dhcp / tftp 路由
 └── services/nadi_service.py   # 项目库单例：加载/缓存/保存、校验、生成、TFTP 控制
-web_frontend/                  # 原生 JS SPA（新增）
-├── index.html  css/style.css  js/app.js（login/projects/project-detail/generate/deploy 视图）
+frontend_local/                # 默认前端 Deck（原生 JS SPA，v2.1.0 起默认挂载）
+web_frontend/                  # 旧版控制台（保留作回退，不删代码）
 tests/test_web_smoke.py        # TestClient 鉴权+核心 API 全流程
 requirements-web.txt  Dockerfile  docker-compose.yml  nginx.conf  .env.example
 ```

@@ -54,6 +54,9 @@ Alongside the desktop single-file exe, the `bot/nadi-web-console` branch ships a
 a FastAPI single process plus a vanilla-JS frontend (no build chain) — open a browser to manage projects,
 generate configs and deploy.
 
+The default frontend is `frontend_local/` (Deck, dark rail layout); set `NADI_FRONTEND_DIR` to switch
+to another directory — the legacy `web_frontend/` console is kept as a fallback and is not removed.
+
 - **JWT login** — password injected via environment variable; session token kept in memory only
 - **Write-only credentials** — the UI echoes `******`; values are never read back
 - **End-to-end online flow** — project CRUD → validate / preflight / generate → output download → DHCP snippets and built-in TFTP

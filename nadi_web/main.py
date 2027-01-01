@@ -1,7 +1,8 @@
 """NADI Web API — FastAPI 单进程：REST API + 同进程静态控制台（学 Jalur web）。
 
   - REST API（/api/v1/*，JWT 鉴权，health/login 除外）
-  - GET / 同进程挂载 web_frontend/（SPA 外壳），免反代、免 CORS
+  - GET / 同进程挂载前端目录（默认 frontend_local/ Deck；NADI_FRONTEND_DIR 可覆盖；
+    frontend_local/ 缺失时回退 web_frontend/），免反代、免 CORS
   - 自动文档 /docs、/redoc
   - 数据目录 NADI_DATA_DIR（默认 ./data）：projects/*.nadi + output/
 """
@@ -28,14 +29,19 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def frontend_dir() -> Path:
-    """前端静态目录：NADI_FRONTEND_DIR 可指向独立目录，默认仓库内 web_frontend/。
+    """前端静态目录：NADI_FRONTEND_DIR 可指向独立目录覆盖。
 
-    每次 create_app() 时读取（便于测试/多前端并存注入），默认行为不变。
+    未设置时默认 frontend_local/（Deck）；该目录缺失时回退 web_frontend/（保留作回退）。
+    每次 create_app() 时读取（便于测试/多前端并存注入）。
     """
     override = os.environ.get("NADI_FRONTEND_DIR", "").strip()
     if override:
         return Path(override)
-    return Path(__file__).resolve().parents[1] / "web_frontend"
+    repo = Path(__file__).resolve().parents[1]
+    local = repo / "frontend_local"
+    if (local / "index.html").is_file():
+        return local
+    return repo / "web_frontend"
 
 
 @asynccontextmanager
