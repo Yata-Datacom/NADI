@@ -4,7 +4,7 @@
 
 <img src="assets/nadi_logo.png" width="96" alt="NADI" />
 
-# NADI Network Automation Deployment Tool
+# NADI
 
 **Vendor-neutral zero-touch provisioning for network switches (ZTP) — DHCP option 66/67 + TFTP (Huawei / Cisco / generic presets).**
 
