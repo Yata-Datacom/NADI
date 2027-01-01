@@ -27,7 +27,15 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
-FRONTEND_DIR = Path(__file__).resolve().parents[1] / "web_frontend"
+def frontend_dir() -> Path:
+    """前端静态目录：NADI_FRONTEND_DIR 可指向独立目录，默认仓库内 web_frontend/。
+
+    每次 create_app() 时读取（便于测试/多前端并存注入），默认行为不变。
+    """
+    override = os.environ.get("NADI_FRONTEND_DIR", "").strip()
+    if override:
+        return Path(override)
+    return Path(__file__).resolve().parents[1] / "web_frontend"
 
 
 @asynccontextmanager
@@ -53,13 +61,14 @@ def create_app() -> FastAPI:
     app.include_router(router, dependencies=[Depends(get_current_user)])
 
     # 同进程静态挂载（GET / → SPA 外壳；/static/* → 前端资源）
-    if (FRONTEND_DIR / "index.html").is_file():
-        app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)),
+    fdir = frontend_dir()
+    if (fdir / "index.html").is_file():
+        app.mount("/static", StaticFiles(directory=str(fdir)),
                   name="static")
 
         @app.get("/", include_in_schema=False)
         def index() -> FileResponse:
-            return FileResponse(str(FRONTEND_DIR / "index.html"))
+            return FileResponse(str(fdir / "index.html"))
     else:  # pragma: no cover - 仓库内前端必然存在
         logger.warning("未找到 web_frontend/index.html，仅提供 API")
 
