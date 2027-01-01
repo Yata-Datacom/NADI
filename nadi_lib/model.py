@@ -6,6 +6,7 @@ import copy
 import base64
 import hashlib
 import json
+import logging
 import os
 import re
 import shutil
@@ -75,6 +76,28 @@ def clear_recent():
         os.remove(recent_path())
     except OSError:
         pass
+
+
+def sync_unified_inventory(devices: list, modified: str) -> None:
+    """Opt-in 双写：把设备快照同步进共享清单文件（数据共享设计文档 §4 阶段 2）。
+
+    仅当环境变量 ``UNIFIED_INVENTORY_DIR`` 已设置且 ``inventory_store`` 库
+    可导入时才生效，缺一即零行为变化 no-op；快照只含设备元数据（凭据存在
+    ``Project.credentials``，从不进快照）；双写的任何异常只记 warning，
+    绝不阻塞本地保存主流程。
+    """
+    try:
+        if not os.environ.get("UNIFIED_INVENTORY_DIR"):
+            return
+        try:
+            from inventory_store import sync_local_tool
+        except ImportError:
+            return  # 库未安装：保持零安装气质，静默跳过
+        snapshot = {"devices": [dict(d) for d in devices], "modified": modified}
+        sync_local_tool("nadi", snapshot)
+    except Exception:
+        logging.getLogger(__name__).warning(
+            "unified inventory sync failed (ignored)", exc_info=True)
 
 
 @dataclass
@@ -440,6 +463,7 @@ class Project:
         self.dirty = False
         self.modified = now_str()
         add_recent(path)
+        sync_unified_inventory(self.devices, self.modified)
         return path
 
     @classmethod
